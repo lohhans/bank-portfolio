@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Tag bate com a versão do pubspec
+        run: bash tool/check_release_version.sh "$GITHUB_REF_NAME"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,13 +34,17 @@ jobs:
         run: flutter test --coverage
       - name: Piso de cobertura (domínio + ViewModels)
         run: dart run tool/coverage_check.dart coverage/lcov.info --min 70
-      - name: Ambiente prod a partir dos secrets
+      - name: Ambientes dev e prod a partir dos secrets
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        # Os dois usam os mesmos secrets: o Sentry separa os eventos pelo
+        # environment (o nome do flavor). Pinning só no prod, como no local.
         run: |
           printf 'COINGECKO_API_KEY=%s\nSENTRY_DSN=%s\nPINNING_ENABLED=true\n' \
             "$COINGECKO_API_KEY" "$SENTRY_DSN" > .env.prod
+          printf 'COINGECKO_API_KEY=%s\nSENTRY_DSN=%s\nPINNING_ENABLED=false\n' \
+            "$COINGECKO_API_KEY" "$SENTRY_DSN" > .env.dev
       - name: Keystore de assinatura (opcional)
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -53,19 +59,28 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
           printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
-      - name: APK release ofuscado
-        run: >
-          bash tool/with_retry.sh 3
-          flutter build apk --release --flavor prod -t lib/main_prod.dart
-          --dart-define-from-file=.env.prod
-          --obfuscate --split-debug-info=build/symbols
-      - name: Empacotar símbolos
+      - name: APKs release ofuscados (dev e prod)
         run: |
-          cp build/app/outputs/flutter-apk/app-prod-release.apk "lastro-${GITHUB_REF_NAME}.apk"
-          tar -czf "lastro-${GITHUB_REF_NAME}-symbols.tar.gz" -C build symbols
+          for flavor in dev prod; do
+            bash tool/with_retry.sh 3 \
+              flutter build apk --release --flavor "$flavor" \
+              -t "lib/main_${flavor}.dart" \
+              --dart-define-from-file=".env.${flavor}" \
+              --obfuscate --split-debug-info="build/symbols-${flavor}"
+          done
+      - name: Empacotar APKs e símbolos
+        run: |
+          for flavor in dev prod; do
+            cp "build/app/outputs/flutter-apk/app-${flavor}-release.apk" \
+              "lastro-${GITHUB_REF_NAME}-${flavor}.apk"
+            tar -czf "lastro-${GITHUB_REF_NAME}-${flavor}-symbols.tar.gz" \
+              -C build "symbols-${flavor}"
+          done
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            lastro-${{ github.ref_name }}.apk
-            lastro-${{ github.ref_name }}-symbols.tar.gz
+            lastro-${{ github.ref_name }}-prod.apk
+            lastro-${{ github.ref_name }}-prod-symbols.tar.gz
+            lastro-${{ github.ref_name }}-dev.apk
+            lastro-${{ github.ref_name }}-dev-symbols.tar.gz
           generate_release_notes: true
