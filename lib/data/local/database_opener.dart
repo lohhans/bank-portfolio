@@ -26,11 +26,31 @@ QueryExecutor encryptedExecutor(File file, String hexKey) {
   );
 }
 
+/// Abre o banco e confirma que a chave funciona. Se o arquivo não abrir
+/// (chave diferente, por exemplo depois de restaurar dados em outro
+/// aparelho sem o Keystore), apaga banco e chave e começa de novo: os dados
+/// são apenas uma cópia local e voltam na próxima sincronização.
+Future<AppDatabase> openWithRecovery(File file, DatabaseKeyStore keys) async {
+  final db = AppDatabase(
+    encryptedExecutor(file, await keys.readOrCreateHexKey()),
+  );
+  try {
+    await db.customSelect('SELECT count(*) FROM sqlite_master').get();
+    return db;
+  } on Object {
+    await db.close();
+    if (file.existsSync()) file.deleteSync();
+    await keys.reset();
+    return AppDatabase(
+      encryptedExecutor(file, await keys.readOrCreateHexKey()),
+    );
+  }
+}
+
 Future<AppDatabase> openEncryptedDatabase({
   required DatabaseKeyStore keyStore,
   String fileName = 'lastro.sqlite',
 }) async {
   final dir = await getApplicationSupportDirectory();
-  final key = await keyStore.readOrCreateHexKey();
-  return AppDatabase(encryptedExecutor(File(p.join(dir.path, fileName)), key));
+  return await openWithRecovery(File(p.join(dir.path, fileName)), keyStore);
 }

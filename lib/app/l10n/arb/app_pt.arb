@@ -199,5 +199,6 @@
   "chaosErrors": "Falhas 503 (30%)",
   "chaos429": "Forçar limite de requisições (429)",
   "chaosOffline": "Sem conexão",
-  "chaosMalformed": "Respostas malformadas"
+  "chaosMalformed": "Respostas malformadas",
+  "bootErrorMessage": "Não foi possível iniciar o Lastro. Verifique o espaço livre do aparelho e tente de novo."
 }

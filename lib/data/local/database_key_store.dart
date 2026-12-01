@@ -21,4 +21,7 @@ class DatabaseKeyStore {
     await _storage.write(key: storageKey, value: key);
     return key;
   }
+
+  /// Descarta a chave atual; a próxima leitura gera outra.
+  Future<void> reset() => _storage.delete(key: storageKey);
 }
