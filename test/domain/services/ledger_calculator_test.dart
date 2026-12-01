@@ -104,6 +104,41 @@ void main() {
     expect(LedgerCalculator.totals(const [], range), PeriodTotals.zero);
   });
 
+  group('balanceBreakdown', () {
+    test('explains every part of the available balance', () {
+      final txs = [
+        inflow(100000),
+        inflow(20000),
+        outflow(30000),
+        inflow(5000, status: TransactionStatus.pending),
+        outflow(12000, status: TransactionStatus.pending),
+        outflow(23140, status: TransactionStatus.failed),
+        inflow(8990, status: TransactionStatus.reversed),
+        inflow(999, at: DateTime.utc(2025, 11, 30)),
+      ];
+      final b = LedgerCalculator.balanceBreakdown(account, txs);
+      expect(b.openingBalance, const Money.cents(500000));
+      expect(b.openingBalanceAt, DateTime.utc(2025, 12));
+      expect(b.completedInflow, const Money.cents(120000));
+      expect(b.inflowCount, 2);
+      expect(b.completedOutflow, const Money.cents(30000));
+      expect(b.outflowCount, 1);
+      expect(b.pendingNet, const Money.cents(-7000));
+      expect(b.pendingCount, 2);
+      expect(b.notCountedCount, 2);
+      expect(b.beforeOpeningCount, 1);
+      expect(b.available, const Money.cents(590000));
+      expect(b.available, LedgerCalculator.availableBalance(account, txs));
+    });
+
+    test('without an account everything is zero', () {
+      final b = LedgerCalculator.balanceBreakdown(null, [inflow(1000)]);
+      expect(b.openingBalanceAt, isNull);
+      expect(b.available, Money.zero);
+      expect(b.inflowCount, 0);
+    });
+  });
+
   test('pendingNet sums only pending', () {
     expect(
       LedgerCalculator.pendingNet([

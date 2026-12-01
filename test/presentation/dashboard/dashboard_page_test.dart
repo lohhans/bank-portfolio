@@ -30,6 +30,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/builders.dart';
 import '../../helpers/fixed_clock.dart';
+import '../../helpers/page_fixtures.dart';
 import '../../helpers/pump_app.dart';
 
 class MockDashboardVm extends MockCubit<DashboardState>
@@ -44,8 +45,7 @@ String brl(String s) => s.replaceAll('_', ' ').replaceAll('~', '−');
 
 DashboardSummary summary({List<Transaction>? recent}) => DashboardSummary(
   account: buildAccount(),
-  availableBalance: const Money.cents(1248035),
-  pendingNet: const Money.cents(-12000),
+  balance: fixtureBalance,
   totals: const PeriodTotals(
     inflow: Money.cents(821000),
     outflow: Money.cents(594762),
@@ -207,6 +207,87 @@ void main() {
     );
     await tester.tap(find.byKey(AppKeys.balanceToggle));
     verify(() => balance.hide()).called(1);
+  });
+
+  group('balance explanation', () {
+    final balanceSheet = find.byKey(AppKeys.balanceExplanation);
+
+    testWidgets('tapping the balance card explains each part of it', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        DashboardState(status: ViewStatus.ready, summary: summary()),
+      );
+      await tester.tap(find.text('Olá, Ana'));
+      await tester.pumpAndSettle();
+
+      expect(balanceSheet, findsOneWidget);
+      Finder inSheet(Finder f) =>
+          find.descendant(of: balanceSheet, matching: f);
+      expect(inSheet(find.text('Saldo de abertura em 29/11/2025')), findsOne);
+      expect(inSheet(find.text(brl(r'R$_5.000,00'))), findsOne);
+      expect(inSheet(find.text('14 entradas concluídas')), findsOne);
+      expect(inSheet(find.text(brl(r'R$_13.427,97'))), findsOne);
+      expect(inSheet(find.text('37 saídas concluídas')), findsOne);
+      expect(inSheet(find.text(brl(r'R$_5.947,62'))), findsOne);
+      expect(inSheet(find.text(brl(r'R$_12.480,35'))), findsOne);
+      expect(
+        inSheet(find.textContaining(brl(r'A liquidar: ~R$_120,00 em 1'))),
+        findsOne,
+      );
+      expect(inSheet(find.textContaining('2 transações com falha')), findsOne);
+      expect(inSheet(find.textContaining('nunca o saldo')), findsOne);
+      expect(
+        inSheet(find.textContaining('anteriores à abertura')),
+        findsNothing,
+      );
+      expect(inSheet(find.textContaining('Carteira cripto')), findsNothing);
+    });
+
+    testWidgets('info icon opens it and crypto is called out of the balance', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        DashboardState(
+          status: ViewStatus.ready,
+          summary: summary(),
+          portfolio: fixtureDashboard().portfolio,
+        ),
+      );
+      await tester.tap(find.byTooltip('Como o saldo é calculado'));
+      await tester.pumpAndSettle();
+
+      expect(balanceSheet, findsOneWidget);
+      expect(
+        find.descendant(
+          of: balanceSheet,
+          matching: find.textContaining('Carteira cripto'),
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets('hidden balance keeps the rules but masks every amount', (
+      tester,
+    ) async {
+      when(() => balance.state)
+          .thenReturn(const BalanceVisibilityState(hidden: true));
+      await pumpPage(
+        tester,
+        DashboardState(status: ViewStatus.ready, summary: summary()),
+      );
+      await tester.tap(find.byKey(AppKeys.balanceInfo));
+      await tester.pumpAndSettle();
+
+      Finder inSheet(Finder f) =>
+          find.descendant(of: balanceSheet, matching: f);
+      expect(inSheet(find.text('14 entradas concluídas')), findsOne);
+      expect(inSheet(find.textContaining(r'R$')), findsWidgets);
+      expect(inSheet(find.textContaining(RegExp(r'\d,\d\d'))), findsNothing);
+      expect(inSheet(find.textContaining('nunca o saldo')), findsOne);
+    });
   });
 
   testWidgets('crypto card shows total, source and partial warning', (

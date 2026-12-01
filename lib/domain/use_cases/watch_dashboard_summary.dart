@@ -1,6 +1,5 @@
 import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
-import 'package:lastro/domain/money.dart';
 import 'package:lastro/domain/period.dart';
 import 'package:lastro/domain/repositories/ledger_repository.dart';
 import 'package:lastro/domain/services/ledger_calculator.dart';
@@ -24,10 +23,7 @@ class WatchDashboardSummary {
         final account = ledger.account;
         return DashboardSummary(
           account: account,
-          availableBalance: account == null
-              ? Money.zero
-              : LedgerCalculator.availableBalance(account, txs),
-          pendingNet: LedgerCalculator.pendingNet(txs),
+          balance: LedgerCalculator.balanceBreakdown(account, txs),
           totals: LedgerCalculator.totals(
             txs,
             period.resolve(today: today, tz: _tz),

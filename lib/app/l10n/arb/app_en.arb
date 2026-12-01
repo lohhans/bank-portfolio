@@ -98,5 +98,17 @@
   "chaos429": "Force rate limit (429)",
   "chaosOffline": "Offline",
   "chaosMalformed": "Malformed responses",
-  "bootErrorMessage": "Lastro couldn't start. Check the device's free storage and try again."
+  "bootErrorMessage": "Lastro couldn't start. Check the device's free storage and try again.",
+  "balanceInfo": "How the balance is calculated",
+  "balanceOpening": "Opening balance on {date}",
+  "balanceInflows": "{count, plural, =0{No completed inflows} =1{1 completed inflow} other{{count} completed inflows}}",
+  "balanceOutflows": "{count, plural, =0{No completed outflows} =1{1 completed outflow} other{{count} completed outflows}}",
+  "balanceLeftOut": "What stays out of the balance",
+  "balancePendingNote": "{count, plural, =0{No pending transactions right now.} =1{Pending: {amount} in 1 transaction. It enters the balance once completed.} other{Pending: {amount} in {count} transactions. They enter the balance once completed.}}",
+  "balanceNotCountedNote": "{count, plural, =0{No failed or reversed transactions.} =1{1 failed or reversed transaction. It shows struck through in the statement and doesn't change the balance.} other{{count} failed or reversed transactions. They show struck through in the statement and don't change the balance.}}",
+  "balanceBeforeOpeningNote": "{count, plural, =1{1 transaction before the opening date is already part of the opening balance.} other{{count} transactions before the opening date are already part of the opening balance.}}",
+  "balanceCryptoNote": "Crypto wallet: {amount} at the current price. It isn't added to the BRL balance; crypto buys and sells count as outflows and inflows.",
+  "balanceFiltersTitle": "Period and filters",
+  "balanceFiltersNote": "The balance uses the whole synced history. The period picked on the dashboard and the statement filters only change the totals, the chart and the list, never the balance.",
+  "balanceSourceNote": "Calculated on the device from the saved statement, which is refreshed on every sync."
 }
