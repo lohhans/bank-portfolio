@@ -1,0 +1,189 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Lastro",
+  "today": "Hoje",
+  "yesterday": "Ontem",
+  "inflow": "Entrada",
+  "outflow": "Saída",
+  "statusCompleted": "Concluída",
+  "statusPending": "Pendente",
+  "statusFailed": "Falhou",
+  "statusReversed": "Estornada",
+  "hiddenValue": "Valor oculto",
+  "transactionSemantics": "{direction} de {amount}, {description}, {status}, {time}",
+  "offlineBanner": "Sem conexão. Mostrando dados de {time}, que podem estar desatualizados.",
+  "offlineBannerNever": "Sem conexão. Ainda não há dados salvos.",
+  "syncFailedBanner": "Não foi possível atualizar. Mostrando os últimos dados salvos.",
+  "retry": "Tentar de novo",
+  "errorOffline": "Sem conexão com a internet. Verifique a rede e tente de novo.",
+  "errorRateLimited": "Muitas requisições em pouco tempo. Tente de novo em instantes.",
+  "errorGeneric": "Algo deu errado ao carregar os dados.",
+  "errorTitle": "Não foi possível carregar",
+  "@transactionSemantics": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@offlineBanner": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "greeting": "Olá, {name}",
+  "availableBalance": "Saldo disponível",
+  "pendingAmount": "A liquidar: {amount}",
+  "updatedNow": "Atualizado agora",
+  "updatedMinutesAgo": "{minutes, plural, =1{Atualizado há 1 min} other{Atualizado há {minutes} min}}",
+  "updatedAt": "Atualizado em {date}",
+  "period7": "7 dias",
+  "period30": "30 dias",
+  "period90": "90 dias",
+  "periodCustom": "Personalizado",
+  "periodCustomRange": "{start} – {end}",
+  "periodInvalid": "Período inválido: escolha até 366 dias, sem datas futuras.",
+  "inflows": "Entradas",
+  "outflows": "Saídas",
+  "chartSummary": "Gráfico do período: entradas de {inflow} e saídas de {outflow}.",
+  "cryptoTitle": "Investimentos cripto",
+  "cryptoQuoteSource": "CoinGecko · {time}",
+  "cryptoPartial": "Algumas cotações estão indisponíveis; o total considera só as disponíveis.",
+  "quoteUnavailable": "cotação indisponível",
+  "recent": "Recentes",
+  "noTransactions": "Nenhuma transação ainda.",
+  "seeStatement": "Ver extrato completo",
+  "hideBalance": "Ocultar saldo",
+  "showBalance": "Exibir saldo",
+  "revealReason": "Confirme sua identidade para exibir o saldo",
+  "authFailed": "Não foi possível confirmar sua identidade. O saldo continua oculto.",
+  "settings": "Ajustes",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pendingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@updatedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@updatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@periodCustomRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "@chartSummary": {
+    "placeholders": {
+      "inflow": {
+        "type": "String"
+      },
+      "outflow": {
+        "type": "String"
+      }
+    }
+  },
+  "@cryptoQuoteSource": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statementTitle": "Extrato",
+  "searchHint": "Buscar por descrição",
+  "filters": "Filtros",
+  "filtersCount": "Filtros · {count}",
+  "filterType": "Tipo",
+  "filterAll": "Todas",
+  "filterStatus": "Status",
+  "filterPeriod": "Período",
+  "clear": "Limpar",
+  "applyFilters": "Aplicar filtros",
+  "emptyFiltered": "Nenhuma transação para esses filtros.",
+  "clearFilters": "Limpar filtros",
+  "emptyStatement": "Nenhuma transação ainda.",
+  "loadMoreFailed": "Não foi possível carregar mais transações.",
+  "removeFilter": "Remover filtro {name}",
+  "dayNet": "Saldo do dia {amount}",
+  "@filtersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@removeFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@dayNet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailTitle": "Detalhes da transação",
+  "fieldDescription": "Descrição",
+  "fieldDateTime": "Data e hora",
+  "fieldType": "Tipo",
+  "fieldMethod": "Método",
+  "fieldStatus": "Status",
+  "fieldCounterparty": "Contraparte",
+  "fieldQuantity": "Quantidade",
+  "fieldExecutionPrice": "Cotação na execução",
+  "fieldCurrentPrice": "Cotação atual",
+  "fieldId": "Identificador",
+  "copyId": "Copiar identificador",
+  "idCopied": "Identificador copiado",
+  "notFound": "Transação não encontrada.",
+  "methodPix": "PIX",
+  "methodTed": "TED",
+  "methodBoleto": "Boleto",
+  "methodCard": "Cartão",
+  "methodSalary": "Salário",
+  "methodCryptoBuy": "Compra de cripto",
+  "methodCryptoSell": "Venda de cripto",
+  "methodRefund": "Estorno"
+}
