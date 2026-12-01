@@ -14,7 +14,10 @@ dependencies:
   equatable: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_secure_storage: ^11.2.0
+  intl: any
   local_auth: ^3.0.2
   material_ui: ^1.1.0
   meta: ^1.19.0
@@ -35,6 +38,7 @@ dev_dependencies:
   very_good_analysis: ^11.0.0
 
 flutter:
+  generate: true
   uses-material-design: true
 
 # Banco local cifrado: SQLite3MultipleCiphers em vez do SQLite padrão.
