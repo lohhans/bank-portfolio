@@ -258,6 +258,26 @@ void main() {
       );
     });
 
+    test('device without network makes the backend unreachable', () async {
+      dio.httpClientAdapter = FakeBankBackend(
+        seed: seed,
+        clock: clock,
+        chaos: chaos,
+        sleep: (_) async {},
+        isOnline: () async => false,
+      );
+      await expectLater(
+        dio.get<Object?>('/account'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.type,
+            'type',
+            DioExceptionType.connectionError,
+          ),
+        ),
+      );
+    });
+
     test('chaos force429 answers 429 with Retry-After 2', () async {
       chaos.config = ChaosConfig.none.copyWith(force429: true);
       final error = await dio

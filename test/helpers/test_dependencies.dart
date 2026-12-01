@@ -23,6 +23,7 @@ class TestDependencies {
   final FakeQuoteRepository quotes;
   final FakePreferencesRepository preferences;
   final FakeBiometricAuthenticator biometric;
+  final FakeNetworkStatus network = FakeNetworkStatus();
 
   AppDependencies build({Flavor flavor = Flavor.dev}) => AppDependencies(
     config: AppConfig(flavor: flavor),
@@ -34,5 +35,6 @@ class TestDependencies {
     quoteRepository: quotes,
     preferencesRepository: preferences,
     biometricAuthenticator: biometric,
+    networkStatus: network,
   );
 }

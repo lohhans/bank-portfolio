@@ -24,10 +24,40 @@ void main() {
       clock = FixedClock(now);
     });
 
+    late FakeNetworkStatus network;
+
     SyncStatusViewModel build() => SyncStatusViewModel(
       watchSyncStatus: WatchSyncStatus(sync),
       syncLedger: SyncLedger(sync),
       clock: clock,
+      networkStatus: network = FakeNetworkStatus(),
+    );
+
+    test(
+      'losing and regaining the network re-syncs to update the banner',
+      () async {
+        final vm = build()..start();
+        await pumpEventQueue();
+        expect(sync.calls, 1);
+        network.set(false);
+        await pumpEventQueue();
+        expect(
+          sync.calls,
+          2,
+          reason: 'sem rede: a tentativa falha e o aviso aparece',
+        );
+        network.set(false);
+        await pumpEventQueue();
+        expect(sync.calls, 2, reason: 'mesmo estado não repete');
+        network.set(true);
+        await pumpEventQueue();
+        expect(
+          sync.calls,
+          3,
+          reason: 'rede de volta: sincroniza e o aviso some',
+        );
+        await vm.close();
+      },
     );
 
     blocTest<SyncStatusViewModel, SyncStatus>(

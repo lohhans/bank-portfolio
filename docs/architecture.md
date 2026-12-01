@@ -108,6 +108,8 @@ Os dois clientes HTTP usam a mesma fábrica (`createDio`):
 - no prod com DSN, breadcrumbs e tracing do Sentry;
 - na CoinGecko, header da chave Demo e, com `PINNING_ENABLED`, pinning de CA.
 
+O backend simulado respeita a conectividade real do aparelho (`NetworkStatus`, via `connectivity_plus`): sem rede ele fica inalcançável, como um servidor de verdade. O `SyncStatusViewModel` observa as mudanças de conexão: ao perder a rede, a tentativa de sincronização falha como `OfflineFailure` e o aviso "sem conexão" aparece; ao voltar, sincroniza e o aviso some.
+
 `FailureMapper` é o único ponto que converte exceções em `Failure`. Daí para cima, tudo trafega como `Result`.
 
 ## Como investigar lentidão ou consumo excessivo

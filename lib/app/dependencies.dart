@@ -5,6 +5,7 @@ import 'package:lastro/app/config/app_config.dart';
 import 'package:lastro/app/observability/sentry_logger.dart';
 import 'package:lastro/core/logging/app_logger.dart';
 import 'package:lastro/core/time/clock.dart';
+import 'package:lastro/data/device/connectivity_network_status.dart';
 import 'package:lastro/data/device/local_auth_biometric_authenticator.dart';
 import 'package:lastro/data/local/database_key_store.dart';
 import 'package:lastro/data/local/database_opener.dart';
@@ -25,6 +26,7 @@ import 'package:lastro/domain/repositories/preferences_repository.dart';
 import 'package:lastro/domain/repositories/quote_repository.dart';
 import 'package:lastro/domain/repositories/sync_repository.dart';
 import 'package:lastro/domain/services/biometric_authenticator.dart';
+import 'package:lastro/domain/services/network_status.dart';
 import 'package:lastro/domain/time/time_zone_converter.dart';
 import 'package:lastro/domain/use_cases/fetch_statement_page.dart';
 import 'package:lastro/domain/use_cases/refresh_quotes.dart';
@@ -51,6 +53,7 @@ class AppDependencies {
     required this.quoteRepository,
     required this.preferencesRepository,
     required this.biometricAuthenticator,
+    required this.networkStatus,
     this.chaosController,
   });
 
@@ -66,6 +69,7 @@ class AppDependencies {
     String databaseName = 'lastro.sqlite',
   }) async {
     final isDev = config.flavor == Flavor.dev;
+    final networkStatus = ConnectivityNetworkStatus();
     final hasSentry = config.sentryDsn != null;
     final logger = isDev
         ? const DeveloperLogger()
@@ -90,6 +94,7 @@ class AppDependencies {
         ),
         clock: clock,
         chaos: chaos,
+        isOnline: networkStatus.isOnline,
       ),
       logger: logger,
       logRequests: isDev,
@@ -133,6 +138,7 @@ class AppDependencies {
       biometricAuthenticator: LocalAuthBiometricAuthenticator(
         LocalAuthentication(),
       ),
+      networkStatus: networkStatus,
       chaosController: isDev ? chaos : null,
     );
   }
@@ -159,6 +165,7 @@ class AppDependencies {
   final QuoteRepository quoteRepository;
   final PreferencesRepository preferencesRepository;
   final BiometricAuthenticator biometricAuthenticator;
+  final NetworkStatus networkStatus;
 
   /// Só existe no flavor dev.
   final ChaosController? chaosController;

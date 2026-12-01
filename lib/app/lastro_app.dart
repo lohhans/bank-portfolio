@@ -41,6 +41,7 @@ class _LastroAppState extends State<LastroApp> {
       watchSyncStatus: deps.watchSyncStatus,
       syncLedger: deps.syncLedger,
       clock: deps.clock,
+      networkStatus: deps.networkStatus,
     )..start();
     _balance = BalanceVisibilityViewModel(
       preferences: deps.preferencesRepository,
