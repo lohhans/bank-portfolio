@@ -30,6 +30,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get && bash tool/generate.sh
+      - name: Binários nativos do Android (com retentativa)
+        run: >
+          bash tool/with_retry.sh 3
+          flutter build apk --debug --flavor dev -t lib/main_dev.dart
+          --dart-define-from-file=.env.example
       - name: Teste de integração no emulador
         uses: reactivecircus/android-emulator-runner@v2
         with:
