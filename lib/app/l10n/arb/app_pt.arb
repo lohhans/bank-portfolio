@@ -44,5 +44,87 @@
         "type": "String"
       }
     }
+  },
+  "greeting": "Olá, {name}",
+  "availableBalance": "Saldo disponível",
+  "pendingAmount": "A liquidar: {amount}",
+  "updatedNow": "Atualizado agora",
+  "updatedMinutesAgo": "{minutes, plural, =1{Atualizado há 1 min} other{Atualizado há {minutes} min}}",
+  "updatedAt": "Atualizado em {date}",
+  "period7": "7 dias",
+  "period30": "30 dias",
+  "period90": "90 dias",
+  "periodCustom": "Personalizado",
+  "periodCustomRange": "{start} – {end}",
+  "periodInvalid": "Período inválido: escolha até 366 dias, sem datas futuras.",
+  "inflows": "Entradas",
+  "outflows": "Saídas",
+  "chartSummary": "Gráfico do período: entradas de {inflow} e saídas de {outflow}.",
+  "cryptoTitle": "Investimentos cripto",
+  "cryptoQuoteSource": "CoinGecko · {time}",
+  "cryptoPartial": "Algumas cotações estão indisponíveis; o total considera só as disponíveis.",
+  "quoteUnavailable": "cotação indisponível",
+  "recent": "Recentes",
+  "noTransactions": "Nenhuma transação ainda.",
+  "seeStatement": "Ver extrato completo",
+  "hideBalance": "Ocultar saldo",
+  "showBalance": "Exibir saldo",
+  "revealReason": "Confirme sua identidade para exibir o saldo",
+  "authFailed": "Não foi possível confirmar sua identidade. O saldo continua oculto.",
+  "settings": "Ajustes",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pendingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@updatedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@updatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@periodCustomRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "@chartSummary": {
+    "placeholders": {
+      "inflow": {
+        "type": "String"
+      },
+      "outflow": {
+        "type": "String"
+      }
+    }
+  },
+  "@cryptoQuoteSource": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

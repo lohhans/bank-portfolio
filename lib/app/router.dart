@@ -1,5 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lastro/app/dependencies.dart';
 import 'package:lastro/presentation/dashboard/view/dashboard_page.dart';
+import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
 import 'package:lastro/presentation/settings/view/settings_page.dart';
 import 'package:lastro/presentation/statement/view/statement_page.dart';
 import 'package:lastro/presentation/transaction_detail/view/transaction_detail_page.dart';
@@ -19,7 +22,19 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(
       path: '/',
       name: AppRoutes.dashboard,
-      builder: (context, state) => const DashboardPage(),
+      builder: (context, state) => BlocProvider(
+        create: (context) {
+          final deps = context.read<AppDependencies>();
+          return DashboardViewModel(
+            watchSummary: deps.watchDashboardSummary,
+            watchPortfolio: deps.watchCryptoPortfolio,
+            watchSyncStatus: deps.watchSyncStatus,
+            syncLedger: deps.syncLedger,
+            refreshQuotes: deps.refreshQuotes,
+          )..start();
+        },
+        child: const DashboardPage(),
+      ),
       routes: [
         GoRoute(
           path: 'extrato',
