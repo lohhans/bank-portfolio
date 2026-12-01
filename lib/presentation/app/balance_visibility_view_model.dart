@@ -24,7 +24,7 @@ class BalanceVisibilityState extends Equatable {
 class BalanceVisibilityViewModel extends Cubit<BalanceVisibilityState> {
   new({required this._preferences, required RevealBalance revealBalance})
     : _reveal = revealBalance,
-      super(const BalanceVisibilityState());
+      super(const BalanceVisibilityState(hidden: true));
 
   final PreferencesRepository _preferences;
   final RevealBalance _reveal;
