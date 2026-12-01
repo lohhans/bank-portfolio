@@ -169,6 +169,8 @@ void main() {
         (await repo.watchStatus().first).lastFailure,
         const OfflineFailure(),
       );
+      // Sem conta gravada, a interface não exibe um saldo parcial.
+      expect(await db.transactionsDao.watchAccount().first, isNull);
 
       gate.failWhen = null;
       expect((await repo.sync()).isOk, isTrue);
