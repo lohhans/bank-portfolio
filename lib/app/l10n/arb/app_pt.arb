@@ -2,5 +2,47 @@
   "@@locale": "pt",
   "appTitle": "Lastro",
   "today": "Hoje",
-  "yesterday": "Ontem"
+  "yesterday": "Ontem",
+  "inflow": "Entrada",
+  "outflow": "Saída",
+  "statusCompleted": "Concluída",
+  "statusPending": "Pendente",
+  "statusFailed": "Falhou",
+  "statusReversed": "Estornada",
+  "hiddenValue": "Valor oculto",
+  "transactionSemantics": "{direction} de {amount}, {description}, {status}, {time}",
+  "offlineBanner": "Sem conexão. Mostrando dados de {time}, que podem estar desatualizados.",
+  "offlineBannerNever": "Sem conexão. Ainda não há dados salvos.",
+  "syncFailedBanner": "Não foi possível atualizar. Mostrando os últimos dados salvos.",
+  "retry": "Tentar de novo",
+  "errorOffline": "Sem conexão com a internet. Verifique a rede e tente de novo.",
+  "errorRateLimited": "Muitas requisições em pouco tempo. Tente de novo em instantes.",
+  "errorGeneric": "Algo deu errado ao carregar os dados.",
+  "errorTitle": "Não foi possível carregar",
+  "@transactionSemantics": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@offlineBanner": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

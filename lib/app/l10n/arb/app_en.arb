@@ -2,5 +2,21 @@
   "@@locale": "en",
   "appTitle": "Lastro",
   "today": "Today",
-  "yesterday": "Yesterday"
+  "yesterday": "Yesterday",
+  "inflow": "Inflow",
+  "outflow": "Outflow",
+  "statusCompleted": "Completed",
+  "statusPending": "Pending",
+  "statusFailed": "Failed",
+  "statusReversed": "Reversed",
+  "hiddenValue": "Hidden value",
+  "transactionSemantics": "{direction} of {amount}, {description}, {status}, {time}",
+  "offlineBanner": "Offline. Showing data from {time}, which may be out of date.",
+  "offlineBannerNever": "Offline. No saved data yet.",
+  "syncFailedBanner": "Couldn't refresh. Showing the last saved data.",
+  "retry": "Try again",
+  "errorOffline": "No internet connection. Check your network and try again.",
+  "errorRateLimited": "Too many requests. Try again in a moment.",
+  "errorGeneric": "Something went wrong while loading data.",
+  "errorTitle": "Couldn't load"
 }

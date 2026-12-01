@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lastro/app/dependencies.dart';
+import 'package:lastro/app/l10n/delegates.dart';
 import 'package:lastro/app/l10n/gen/app_localizations.dart';
 import 'package:lastro/app/router.dart';
 import 'package:lastro/app/theme/lastro_theme.dart';
+import 'package:lastro/core/time/clock.dart';
+import 'package:lastro/domain/time/time_zone_converter.dart';
 import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
 import 'package:lastro/presentation/app/sync_status_view_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,8 +63,14 @@ class _LastroAppState extends State<LastroApp> {
   }
 
   @override
-  Widget build(BuildContext context) => RepositoryProvider.value(
-    value: widget.dependencies,
+  Widget build(BuildContext context) => MultiRepositoryProvider(
+    providers: [
+      RepositoryProvider.value(value: widget.dependencies),
+      RepositoryProvider<TimeZoneConverter>.value(
+        value: widget.dependencies.tz,
+      ),
+      RepositoryProvider<Clock>.value(value: widget.dependencies.clock),
+    ],
     child: MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _sync),
@@ -71,7 +80,7 @@ class _LastroAppState extends State<LastroApp> {
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         theme: lastroLightTheme(),
         darkTheme: lastroDarkTheme(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         localeResolutionCallback: _resolveLocale,
         routerConfig: _router,
