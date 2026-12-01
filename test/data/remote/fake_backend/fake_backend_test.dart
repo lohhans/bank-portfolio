@@ -83,9 +83,17 @@ void main() {
 
     test('pending settles at settlesAt with updated_at = settlesAt', () {
       final seed = LedgerSeed(seed: 42, anchorUtc: anchor);
+      // Pendente que liquida depois de várias outras transações.
       final pending = seed
           .transactionsUpTo(anchor)
-          .firstWhere((t) => t.lifecycle is PendingThenCompleted);
+          .firstWhere(
+            (t) =>
+                t.lifecycle is PendingThenCompleted &&
+                (t.lifecycle as PendingThenCompleted).settlesAt
+                        .difference(t.occurredAt)
+                        .inHours >=
+                    24,
+          );
       final settles = (pending.lifecycle as PendingThenCompleted).settlesAt;
       final before = pending.toJsonAt(
         settles.subtract(const Duration(seconds: 1)),
@@ -281,6 +289,48 @@ void main() {
           .then<Object?>((_) => null, onError: (Object e) => e);
       expect((error! as DioException).response!.statusCode, 404);
     });
+
+    test(
+      'a pending item settling between pages does not shift the cursor',
+      () async {
+        // Pendente que liquida depois de várias outras transações.
+        final pending = seed
+            .transactionsUpTo(anchor)
+            .firstWhere(
+              (t) =>
+                  t.lifecycle is PendingThenCompleted &&
+                  (t.lifecycle as PendingThenCompleted).settlesAt
+                          .difference(t.occurredAt)
+                          .inHours >=
+                      24,
+            );
+        final settlesAt = (pending.lifecycle as PendingThenCompleted).settlesAt;
+        // Primeira página com o item ainda pendente.
+        final t0 = settlesAt.subtract(const Duration(seconds: 1));
+        clock.set(t0);
+        final cut = pending.occurredAt.subtract(const Duration(seconds: 1));
+        final query = {'limit': 2, 'updated_after': cut.toIso8601String()};
+        final first = await getJson('/transactions', query);
+        final ids = [for (final t in first['data']! as List) (t as Map)['id']];
+        expect(ids, contains(pending.id));
+        // O item liquida antes das páginas seguintes.
+        clock.set(settlesAt);
+        var cursor = first['next_cursor'] as String?;
+        while (cursor != null) {
+          final page = await getJson('/transactions', {
+            ...query,
+            'cursor': cursor,
+          });
+          ids.addAll([for (final t in page['data']! as List) (t as Map)['id']]);
+          cursor = page['next_cursor'] as String?;
+        }
+        final expected = {
+          for (final t in seed.transactionsUpTo(t0))
+            if (t.updatedAtAt(t0).isAfter(cut)) t.id,
+        };
+        expect(ids.toSet(), containsAll(expected));
+      },
+    );
 
     test('cursor is opaque base64', () async {
       final page = await getJson('/transactions', {'limit': 5});

@@ -214,4 +214,37 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('unreadable database is wiped and recreated with a new key', () async {
+    final dir = await Directory.systemTemp.createTemp('lastro_recover');
+    final file = File('${dir.path}/db.sqlite');
+    const oldKey =
+        '1111111111111111111111111111111111111111111111111111111111111111';
+    final old = AppDatabase(encryptedExecutor(file, oldKey));
+    await old.transactionsDao.upsertAll([row(id: 'old')]);
+    await old.close();
+
+    // O Keystore não acompanhou o arquivo (ex.: troca de aparelho).
+    final storage = _MockStorage();
+    String? stored =
+        '2222222222222222222222222222222222222222222222222222222222222222';
+    when(() => storage.read(key: DatabaseKeyStore.storageKey))
+        .thenAnswer((_) async => stored);
+    when(
+      () => storage.write(
+        key: DatabaseKeyStore.storageKey,
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((i) async => stored = i.namedArguments[#value] as String);
+    when(() => storage.delete(key: DatabaseKeyStore.storageKey))
+        .thenAnswer((_) async => stored = null);
+
+    final db = await openWithRecovery(file, DatabaseKeyStore(storage));
+    expect(await db.transactionsDao.watchAll().first, isEmpty);
+    await db.transactionsDao.upsertAll([row(id: 'new')]);
+    expect((await db.transactionsDao.watchAll().first).single.id, 'new');
+    verify(() => storage.delete(key: DatabaseKeyStore.storageKey)).called(1);
+    await db.close();
+    await dir.delete(recursive: true);
+  });
 }

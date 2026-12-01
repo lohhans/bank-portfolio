@@ -89,7 +89,11 @@ class _DashboardContent extends StatelessWidget {
           const SizedBox(height: 12),
           TotalsRow(totals: summary.totals, hidden: hidden),
           const SizedBox(height: 12),
-          FlowChart(series: summary.series, totals: summary.totals),
+          FlowChart(
+            series: summary.series,
+            totals: summary.totals,
+            hidden: hidden,
+          ),
           if (state.portfolio.positions.isNotEmpty) ...[
             const SizedBox(height: 12),
             CryptoCard(portfolio: state.portfolio, hidden: hidden),

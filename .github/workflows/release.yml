@@ -1,0 +1,68 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get && bash tool/generate.sh
+      - name: Formatação
+        run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart')
+      - name: Análise estática
+        run: flutter analyze --fatal-infos
+      - name: Testes com cobertura
+        run: flutter test --coverage
+      - name: Piso de cobertura (domínio + ViewModels)
+        run: dart run tool/coverage_check.dart coverage/lcov.info --min 70
+      - name: Ambiente prod a partir dos secrets
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          printf 'COINGECKO_API_KEY=%s\nSENTRY_DSN=%s\nPINNING_ENABLED=true\n' \
+            "$COINGECKO_API_KEY" "$SENTRY_DSN" > .env.prod
+      - name: Keystore de assinatura (opcional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Sem keystore: a release será assinada com a chave de debug."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
+          printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+      - name: APK release ofuscado
+        run: >
+          flutter build apk --release --flavor prod -t lib/main_prod.dart
+          --dart-define-from-file=.env.prod
+          --obfuscate --split-debug-info=build/symbols
+      - name: Empacotar símbolos
+        run: |
+          cp build/app/outputs/flutter-apk/app-prod-release.apk "lastro-${GITHUB_REF_NAME}.apk"
+          tar -czf "lastro-${GITHUB_REF_NAME}-symbols.tar.gz" -C build symbols
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            lastro-${{ github.ref_name }}.apk
+            lastro-${{ github.ref_name }}-symbols.tar.gz
+          generate_release_notes: true

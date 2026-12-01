@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
@@ -98,15 +100,39 @@ class BalanceCard extends StatelessWidget {
   }
 }
 
-class _UpdatedLabel extends StatelessWidget {
+/// "Atualizado há N min", reconstruído a cada minuto para não afirmar que
+/// dados antigos são recentes enquanto a tela fica aberta.
+class _UpdatedLabel extends StatefulWidget {
   const new({required this.lastSyncedAtUtc, required this.color});
 
   final DateTime? lastSyncedAtUtc;
   final Color color;
 
   @override
+  State<_UpdatedLabel> createState() => _UpdatedLabelState();
+}
+
+class _UpdatedLabelState extends State<_UpdatedLabel> {
+  late final Timer _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final last = lastSyncedAtUtc;
+    final last = widget.lastSyncedAtUtc;
     if (last == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     final minutes = context.clock.nowUtc().difference(last).inMinutes;
@@ -119,7 +145,8 @@ class _UpdatedLabel extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: widget.color),
       ),
     );
   }

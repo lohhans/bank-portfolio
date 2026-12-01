@@ -97,5 +97,6 @@
   "chaosErrors": "503 failures (30%)",
   "chaos429": "Force rate limit (429)",
   "chaosOffline": "Offline",
-  "chaosMalformed": "Malformed responses"
+  "chaosMalformed": "Malformed responses",
+  "bootErrorMessage": "Lastro couldn't start. Check the device's free storage and try again."
 }

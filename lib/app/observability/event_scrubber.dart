@@ -35,3 +35,31 @@ Breadcrumb? scrubBreadcrumb(Breadcrumb? breadcrumb, Hint hint) {
   _scrubData(breadcrumb?.data);
   return breadcrumb;
 }
+
+final _queryKey = RegExp('query', caseSensitive: false);
+
+/// Mudanças a aplicar nos dados de um span: `null` remove a chave e um texto
+/// substitui o valor (URL sem query string).
+Map<String, String?> sanitizeSpanData(Map<String, dynamic> data) => {
+  for (final e in data.entries)
+    if (_isSensitive(e.key, e.value) || _queryKey.hasMatch(e.key))
+      e.key: null
+    else if (e.value is String && (e.value as String).contains('?'))
+      e.key: _withoutQuery(e.value as String),
+};
+
+/// Transações de performance passam pelo mesmo saneamento dos eventos e
+/// ainda limpam os dados de cada span (sentry_dio grava URL e query).
+SentryTransaction? scrubTransaction(SentryTransaction transaction, Hint hint) {
+  scrubEvent(transaction, hint);
+  for (final span in transaction.spans) {
+    sanitizeSpanData(span.data).forEach((key, value) {
+      if (value == null) {
+        span.removeData(key);
+      } else {
+        span.setData(key, value);
+      }
+    });
+  }
+  return transaction;
+}

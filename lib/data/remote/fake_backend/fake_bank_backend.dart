@@ -75,13 +75,15 @@ class FakeBankBackend implements HttpClientAdapter {
     Map<String, String> query,
     ChaosConfig chaos,
   ) {
-    final now = _clock.nowUtc();
     final after = DateTime.tryParse(query['updated_after'] ?? '')?.toUtc();
     final limit = (int.tryParse(query['limit'] ?? '') ?? 100).clamp(
       1,
       _maxLimit,
     );
-    final offset = _decodeCursor(query['cursor']);
+    // O cursor congela o instante da primeira página: se um item mudar de
+    // estado no meio da paginação, a ordem não se desloca e nada é pulado.
+    final (offset, frozenAt) = _decodeCursor(query['cursor']);
+    final now = frozenAt ?? _clock.nowUtc();
 
     final changed =
         _seed
@@ -107,21 +109,25 @@ class FakeBankBackend implements HttpClientAdapter {
     }
     return {
       'data': data,
-      'next_cursor': end < changed.length ? _encodeCursor(end) : null,
+      'next_cursor': end < changed.length ? _encodeCursor(end, now) : null,
       'server_time': now.toIso8601String(),
     };
   }
 
-  static String _encodeCursor(int offset) =>
-      base64Url.encode(utf8.encode('o:$offset'));
+  static String _encodeCursor(int offset, DateTime now) =>
+      base64Url.encode(utf8.encode('o:$offset:${now.millisecondsSinceEpoch}'));
 
-  static int _decodeCursor(String? cursor) {
-    if (cursor == null || cursor.isEmpty) return 0;
+  static (int, DateTime?) _decodeCursor(String? cursor) {
+    if (cursor == null || cursor.isEmpty) return (0, null);
     try {
-      final raw = utf8.decode(base64Url.decode(cursor));
-      return raw.startsWith('o:') ? int.parse(raw.substring(2)) : 0;
+      final parts = utf8.decode(base64Url.decode(cursor)).split(':');
+      if (parts.length != 3 || parts.first != 'o') return (0, null);
+      return (
+        int.parse(parts[1]),
+        DateTime.fromMillisecondsSinceEpoch(int.parse(parts[2]), isUtc: true),
+      );
     } on FormatException {
-      return 0;
+      return (0, null);
     }
   }
 

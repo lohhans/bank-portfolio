@@ -73,6 +73,15 @@ void main() {
       ),
     );
 
+    test('starts hidden until the preference is read (fails closed)', () async {
+      final prefs = FakePreferencesRepository();
+      final vm = build(prefs, AuthOutcome.success);
+      expect(vm.state.hidden, isTrue);
+      await vm.load();
+      expect(vm.state.hidden, isFalse);
+      await vm.close();
+    });
+
     test('load reads persisted preference and hide persists', () async {
       final prefs = FakePreferencesRepository()..hidden = true;
       final vm = build(prefs, AuthOutcome.success);
