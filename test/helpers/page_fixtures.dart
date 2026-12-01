@@ -1,0 +1,192 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lastro/domain/entities/crypto_portfolio.dart';
+import 'package:lastro/domain/entities/dashboard_summary.dart';
+import 'package:lastro/domain/entities/quote.dart';
+import 'package:lastro/domain/entities/sync_status.dart';
+import 'package:lastro/domain/entities/transaction.dart';
+import 'package:lastro/domain/money.dart';
+import 'package:lastro/domain/services/statement_grouping.dart';
+import 'package:lastro/domain/time/local_date.dart';
+import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
+import 'package:lastro/presentation/app/sync_status_view_model.dart';
+import 'package:lastro/presentation/dashboard/view/dashboard_page.dart';
+import 'package:lastro/presentation/dashboard/view_model/dashboard_state.dart';
+import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
+import 'package:lastro/presentation/shared/view_status.dart';
+import 'package:lastro/presentation/statement/view/statement_page.dart';
+import 'package:lastro/presentation/statement/view_model/statement_state.dart';
+import 'package:lastro/presentation/statement/view_model/statement_view_model.dart';
+import 'package:lastro/presentation/transaction_detail/view/transaction_detail_page.dart';
+import 'package:lastro/presentation/transaction_detail/view_model/transaction_detail_state.dart';
+import 'package:lastro/presentation/transaction_detail/view_model/transaction_detail_view_model.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import 'builders.dart';
+import 'pump_app.dart';
+
+class MockDashboardVm extends MockCubit<DashboardState>
+    implements DashboardViewModel;
+
+class MockStatementVm extends MockCubit<StatementState>
+    implements StatementViewModel;
+
+class MockDetailVm extends MockCubit<TransactionDetailState>
+    implements TransactionDetailViewModel;
+
+class MockBalanceVm extends MockCubit<BalanceVisibilityState>
+    implements BalanceVisibilityViewModel;
+
+class MockSyncVm extends MockCubit<SyncStatus> implements SyncStatusViewModel;
+
+/// Telas principais em estado "pronto" com dados fixos (acessibilidade e
+/// golden tests).
+enum FixturePage { dashboard, statement, detail }
+
+const longText =
+    'Pagamento recorrente de assinatura anual do serviço de streaming premium';
+
+final List<Transaction> fixtureTransactions = [
+  buildTransaction(
+    id: 'tx_000001',
+    cents: 650000,
+    description: 'Salário ACME',
+    method: TransactionMethod.salary,
+    occurredAt: DateTime.utc(2026, 11, 30, 12, 12),
+  ),
+  buildTransaction(
+    id: 'tx_000002',
+    cents: 12000,
+    description: 'PIX para Maria S.',
+    direction: TransactionDirection.outflow,
+    status: TransactionStatus.pending,
+    occurredAt: DateTime.utc(2026, 11, 29, 21, 40),
+    counterparty: const Counterparty(
+      name: 'Maria Silva',
+      maskedDocument: '***.456.789-**',
+    ),
+  ),
+  buildTransaction(
+    id: 'tx_000003',
+    cents: 23140,
+    description: longText,
+    direction: TransactionDirection.outflow,
+    status: TransactionStatus.failed,
+    method: TransactionMethod.boleto,
+    occurredAt: DateTime.utc(2026, 11, 29, 14, 3),
+  ),
+  buildTransaction(
+    id: 'tx_000004',
+    cents: 50000,
+    description: 'Compra de BTC',
+    direction: TransactionDirection.outflow,
+    method: TransactionMethod.cryptoBuy,
+    occurredAt: DateTime.utc(2026, 11, 28, 13, 5),
+    crypto: CryptoTrade(
+      coinId: 'bitcoin',
+      quantity: Decimal.parse('0.00141'),
+      unitPriceBrl: Decimal.parse('354610.00'),
+    ),
+  ),
+  buildTransaction(
+    id: 'tx_000005',
+    cents: 8990,
+    description: 'Estorno Loja Moda+',
+    status: TransactionStatus.reversed,
+    method: TransactionMethod.refund,
+    occurredAt: DateTime.utc(2026, 11, 28, 11, 20),
+  ),
+];
+
+DashboardState fixtureDashboard() => DashboardState(
+  status: ViewStatus.ready,
+  summary: DashboardSummary(
+    account: buildAccount(openingCents: 500000),
+    availableBalance: const Money.cents(1248035),
+    pendingNet: const Money.cents(-12000),
+    totals: const PeriodTotals(
+      inflow: Money.cents(821000),
+      outflow: Money.cents(594762),
+    ),
+    series: [
+      for (var i = 0; i < 30; i++)
+        FlowBucket(
+          start: const LocalDate(2026, 11, 1).addDays(i),
+          inflow: Money.cents((i % 7) * 15000),
+          outflow: Money.cents((i % 5) * 9000),
+        ),
+    ],
+    recent: fixtureTransactions,
+  ),
+  portfolio: CryptoPortfolio(
+    positions: [
+      CryptoPosition(
+        coinId: 'bitcoin',
+        quantity: Decimal.parse('0.0042'),
+        quote: Quote(
+          coinId: 'bitcoin',
+          priceBrl: Decimal.parse('354610'),
+          quotedAtUtc: DateTime.utc(2026, 11, 30, 17, 32),
+        ),
+        value: const Money.cents(148936),
+      ),
+      CryptoPosition(coinId: 'ethereum', quantity: Decimal.parse('0.31')),
+    ],
+    total: const Money.cents(148936),
+  ),
+);
+
+StatementState fixtureStatement() => StatementState(
+  status: ViewStatus.ready,
+  items: fixtureTransactions,
+  groups: StatementGrouping.byLocalDay(fixtureTransactions, testTz),
+);
+
+TransactionDetailState fixtureDetail() => TransactionDetailState(
+  status: ViewStatus.ready,
+  transaction: fixtureTransactions[3],
+  currentQuote: Quote(
+    coinId: 'bitcoin',
+    priceBrl: Decimal.parse('360000'),
+    quotedAtUtc: DateTime.utc(2026, 11, 30, 17),
+  ),
+);
+
+/// Página com ViewModels simulados prontos para [MultiBlocProvider].
+(Widget, List<BlocProvider>) fixturePage(FixturePage page) {
+  final balance = MockBalanceVm();
+  when(() => balance.state).thenReturn(const BalanceVisibilityState());
+  final sync = MockSyncVm();
+  when(
+    () => sync.state,
+  ).thenReturn(SyncStatus(lastSyncedAtUtc: DateTime.utc(2026, 11, 30, 14, 57)));
+  final common = <BlocProvider>[
+    BlocProvider<BalanceVisibilityViewModel>.value(value: balance),
+    BlocProvider<SyncStatusViewModel>.value(value: sync),
+  ];
+  switch (page) {
+    case FixturePage.dashboard:
+      final vm = MockDashboardVm();
+      when(() => vm.state).thenReturn(fixtureDashboard());
+      return (
+        const DashboardPage(),
+        [...common, BlocProvider<DashboardViewModel>.value(value: vm)],
+      );
+    case FixturePage.statement:
+      final vm = MockStatementVm();
+      when(() => vm.state).thenReturn(fixtureStatement());
+      return (
+        const StatementPage(),
+        [...common, BlocProvider<StatementViewModel>.value(value: vm)],
+      );
+    case FixturePage.detail:
+      final vm = MockDetailVm();
+      when(() => vm.state).thenReturn(fixtureDetail());
+      return (
+        const TransactionDetailPage(),
+        [...common, BlocProvider<TransactionDetailViewModel>.value(value: vm)],
+      );
+  }
+}

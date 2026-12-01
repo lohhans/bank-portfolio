@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lastro/app/config/app_config.dart';
+import 'package:lastro/app/observability/sentry_logger.dart';
 import 'package:lastro/core/logging/app_logger.dart';
 import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/data/device/local_auth_biometric_authenticator.dart';
@@ -8,6 +10,7 @@ import 'package:lastro/data/local/database_key_store.dart';
 import 'package:lastro/data/local/database_opener.dart';
 import 'package:lastro/data/network/coingecko_key_interceptor.dart';
 import 'package:lastro/data/network/dio_factory.dart';
+import 'package:lastro/data/network/pinning.dart';
 import 'package:lastro/data/remote/bank_api/bank_api_client.dart';
 import 'package:lastro/data/remote/coingecko/coingecko_client.dart';
 import 'package:lastro/data/remote/fake_backend/chaos.dart';
@@ -33,6 +36,7 @@ import 'package:lastro/domain/use_cases/watch_quote.dart';
 import 'package:lastro/domain/use_cases/watch_sync_status.dart';
 import 'package:lastro/domain/use_cases/watch_transaction.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:sentry_dio/sentry_dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Raiz de composição: o único lugar que conhece todas as camadas.
@@ -62,7 +66,10 @@ class AppDependencies {
     String databaseName = 'lastro.sqlite',
   }) async {
     final isDev = config.flavor == Flavor.dev;
-    final logger = isDev ? const DeveloperLogger() : const NoopLogger();
+    final hasSentry = config.sentryDsn != null;
+    final logger = isDev
+        ? const DeveloperLogger()
+        : (hasSentry ? const SentryLogger() : const NoopLogger());
     final prefs = SharedPreferencesAsync();
 
     // A âncora fixa o histórico simulado na primeira execução.
@@ -89,11 +96,17 @@ class AppDependencies {
     );
     final coinGeckoDio = createDio(
       baseUrl: AppConfig.coinGeckoBaseUrl,
-      adapter: coinGeckoAdapter,
+      adapter:
+          coinGeckoAdapter ??
+          (config.pinningEnabled ? await _pinnedAdapter() : null),
       logger: logger,
       logRequests: isDev,
       extra: [CoinGeckoKeyInterceptor(config.coinGeckoApiKey)],
     );
+    if (hasSentry) {
+      bankDio.addSentry();
+      coinGeckoDio.addSentry();
+    }
     final db = await openEncryptedDatabase(
       keyStore: DatabaseKeyStore(const FlutterSecureStorage()),
       fileName: databaseName,
@@ -123,6 +136,19 @@ class AppDependencies {
       chaosController: isDev ? chaos : null,
     );
   }
+
+  /// Raízes da cadeia da CoinGecko (GTS Root R4) e reservas.
+  static const pinnedCas = [
+    'assets/certs/gts_root_r4.pem',
+    'assets/certs/gts_root_r1.pem',
+    'assets/certs/isrg_root_x1.pem',
+  ];
+
+  static Future<HttpClientAdapter> _pinnedAdapter() async =>
+      createPinnedAdapter([
+        for (final path in pinnedCas)
+          (await rootBundle.load(path)).buffer.asUint8List(),
+      ]);
 
   final AppConfig config;
   final Clock clock;

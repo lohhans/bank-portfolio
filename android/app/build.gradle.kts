@@ -34,6 +34,7 @@ android {
 
     buildFeatures {
         resValues = true
+        buildConfig = true
     }
 
     flavorDimensions += "env"

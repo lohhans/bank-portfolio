@@ -66,9 +66,6 @@ class SyncRepositoryImpl implements SyncRepository {
     _status.add(_current.copyWith(isSyncing: true));
     try {
       final account = await _api.fetchAccount();
-      await _db.transactionsDao.upsertAccount(
-        AccountMapper.toCompanion(account),
-      );
 
       final state = await _db.syncStateDao.read();
       final afterMs = state.updatedAfterMs;
@@ -96,14 +93,22 @@ class SyncRepositoryImpl implements SyncRepository {
         cursor = page.nextCursor;
       } while (cursor != null);
 
+      // A conta só é gravada no fim, junto com o marcador: antes disso a
+      // interface não mostra um saldo calculado sobre um extrato incompleto.
       final now = _clock.nowUtc();
-      await _db.syncStateDao.write(
-        SyncStatesCompanion(
-          updatedAfterMs: Value(firstServerTime.millisecondsSinceEpoch),
-          lastSyncedAtMs: Value(now.millisecondsSinceEpoch),
-          lastFailureCode: const Value(null),
-        ),
-      );
+      final serverTime = firstServerTime;
+      await _db.transaction(() async {
+        await _db.transactionsDao.upsertAccount(
+          AccountMapper.toCompanion(account),
+        );
+        await _db.syncStateDao.write(
+          SyncStatesCompanion(
+            updatedAfterMs: Value(serverTime.millisecondsSinceEpoch),
+            lastSyncedAtMs: Value(now.millisecondsSinceEpoch),
+            lastFailureCode: const Value(null),
+          ),
+        );
+      });
       if (discarded > 0) {
         _logger.warning(
           'sync: $discarded itens descartados (formato inválido)',

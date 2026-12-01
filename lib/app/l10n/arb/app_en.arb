@@ -83,5 +83,19 @@
   "methodSalary": "Salary",
   "methodCryptoBuy": "Crypto purchase",
   "methodCryptoSell": "Crypto sale",
-  "methodRefund": "Refund"
+  "methodRefund": "Refund",
+  "themeSection": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageSection": "Language",
+  "languageSystem": "System",
+  "languagePt": "Português",
+  "languageEn": "English",
+  "chaosSection": "Network simulation (dev only)",
+  "chaosSlow": "High latency (1.5 to 3 s)",
+  "chaosErrors": "503 failures (30%)",
+  "chaos429": "Force rate limit (429)",
+  "chaosOffline": "Offline",
+  "chaosMalformed": "Malformed responses"
 }
