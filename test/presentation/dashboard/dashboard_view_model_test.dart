@@ -161,4 +161,20 @@ void main() {
       await vm.close();
     },
   );
+
+  test('refreshes quotes when holdings appear after the first sync', () async {
+    final vm = build()..start();
+    ledger.emit(withAccount());
+    await pumpEventQueue();
+    expect(quotes.refreshedWith, isEmpty);
+    ledger.emit(withAccount([btcBuy]));
+    await pumpEventQueue();
+    expect(quotes.refreshedWith, [
+      ['bitcoin'],
+    ]);
+    ledger.emit(withAccount([btcBuy, buildTransaction(id: 'z')]));
+    await pumpEventQueue();
+    expect(quotes.refreshedWith, hasLength(1));
+    await vm.close();
+  });
 }

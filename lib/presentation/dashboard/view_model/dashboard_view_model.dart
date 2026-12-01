@@ -39,6 +39,7 @@ class DashboardViewModel extends Cubit<DashboardState> {
   CryptoPortfolio _portfolio = CryptoPortfolio.empty;
   SyncStatus _syncStatus = const SyncStatus();
   bool _refreshing = false;
+  Set<String> _coinsRequested = const {};
 
   void start() {
     _publish();
@@ -47,6 +48,7 @@ class DashboardViewModel extends Cubit<DashboardState> {
       ..add(
         _watchPortfolio().listen((p) {
           _portfolio = p;
+          _refreshQuotesIfCoinsChanged(p);
           _publish();
         }),
       )
@@ -56,6 +58,15 @@ class DashboardViewModel extends Cubit<DashboardState> {
           _publish();
         }),
       );
+  }
+
+  /// Pede cotações quando o conjunto de moedas muda (por exemplo, quando a
+  /// primeira sincronização traz as compras de cripto). O repositório cuida
+  /// da validade do cache e da deduplicação.
+  void _refreshQuotesIfCoinsChanged(CryptoPortfolio portfolio) {
+    final coins = {for (final p in portfolio.positions) p.coinId};
+    if (coins.isEmpty || _coinsRequested.containsAll(coins)) return;
+    _coinsRequested = coins;
     unawaited(_refreshQuotes());
   }
 
