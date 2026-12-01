@@ -31,4 +31,20 @@ void main() {
     final s = summarize('', include: _domainOnly, expectedFiles: const []);
     expect(s.percent, 100);
   });
+
+  test('only files with executable code are expected', () {
+    expect(
+      hasExecutableCode(
+        'abstract interface class A {\n  Stream<int> watch();\n}\n'
+        'enum B { x, y }\n',
+      ),
+      isFalse,
+    );
+    expect(hasExecutableCode('int f() => 1;'), isTrue);
+    expect(hasExecutableCode('class C {\n  void g() {\n  }\n}'), isTrue);
+    expect(
+      hasExecutableCode('enum D {\n  a(1);\n  new(this.v);\n  final int v;\n}'),
+      isFalse,
+    );
+  });
 }

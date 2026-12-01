@@ -54,6 +54,12 @@ CoverageSummary summarize(
   );
 }
 
+final _body = RegExp(r'\)\s*(async\s*\*?\s*|sync\s*\*\s*)?(\{|=>)');
+
+/// Arquivos só com interfaces, enums e declarações não têm linhas
+/// executáveis e nunca aparecem no lcov; não devem ser cobrados.
+bool hasExecutableCode(String source) => _body.hasMatch(source);
+
 bool _isTracked(String path) =>
     path.startsWith('lib/domain/') || path.contains('/view_model/');
 
@@ -72,6 +78,7 @@ Future<void> main(List<String> args) async {
           .map((f) => f.path.replaceAll(r'\', '/'))
           .where((p) => p.endsWith('.dart') && !p.endsWith('.g.dart'))
           .where(_isTracked)
+          .where((p) => hasExecutableCode(File(p).readAsStringSync()))
           .toList()
         ..sort();
   final s = summarize(lcov, include: _isTracked, expectedFiles: expected);
