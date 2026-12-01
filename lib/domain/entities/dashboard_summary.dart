@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:lastro/domain/entities/account.dart';
+import 'package:lastro/domain/entities/balance_breakdown.dart';
 import 'package:lastro/domain/entities/transaction.dart';
 import 'package:lastro/domain/money.dart';
 import 'package:lastro/domain/time/local_date.dart';
@@ -34,8 +35,7 @@ class FlowBucket extends Equatable {
 /// Tudo que o dashboard mostra, calculado no domínio a partir do extrato.
 class DashboardSummary extends Equatable {
   const new({
-    required this.availableBalance,
-    required this.pendingNet,
+    required this.balance,
     required this.totals,
     required this.series,
     required this.recent,
@@ -43,19 +43,14 @@ class DashboardSummary extends Equatable {
   });
 
   final Account? account;
-  final Money availableBalance;
-  final Money pendingNet;
+  final BalanceBreakdown balance;
   final PeriodTotals totals;
   final List<FlowBucket> series;
   final List<Transaction> recent;
 
+  Money get availableBalance => balance.available;
+  Money get pendingNet => balance.pendingNet;
+
   @override
-  List<Object?> get props => [
-    account,
-    availableBalance,
-    pendingNet,
-    totals,
-    series,
-    recent,
-  ];
+  List<Object?> get props => [account, balance, totals, series, recent];
 }

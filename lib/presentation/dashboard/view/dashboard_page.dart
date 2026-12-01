@@ -5,6 +5,7 @@ import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
 import 'package:lastro/presentation/app/sync_status_view_model.dart';
 import 'package:lastro/presentation/dashboard/view/balance_card.dart';
+import 'package:lastro/presentation/dashboard/view/balance_explanation_sheet.dart';
 import 'package:lastro/presentation/dashboard/view/crypto_card.dart';
 import 'package:lastro/presentation/dashboard/view/flow_chart.dart';
 import 'package:lastro/presentation/dashboard/view/recent_transactions.dart';
@@ -83,7 +84,15 @@ class _DashboardContent extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          BalanceCard(summary: summary, hidden: hidden),
+          BalanceCard(
+            summary: summary,
+            hidden: hidden,
+            onExplain: () => showBalanceExplanation(
+              context,
+              balance: summary.balance,
+              portfolio: state.portfolio,
+            ),
+          ),
           const SizedBox(height: 16),
           PeriodSelector(period: state.period, onChanged: vm.selectPeriod),
           const SizedBox(height: 12),

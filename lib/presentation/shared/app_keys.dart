@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppKeys {
   static const balanceAmount = Key('balance-amount');
   static const balanceToggle = Key('balance-toggle');
+  static const balanceCard = Key('balance-card');
+  static const balanceInfo = Key('balance-info');
+  static const balanceExplanation = Key('balance-explanation');
   static const seeStatement = Key('see-statement');
   static const settingsButton = Key('settings-button');
   static const filterButton = Key('filter-button');

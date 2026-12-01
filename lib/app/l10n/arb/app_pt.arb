@@ -200,5 +200,69 @@
   "chaos429": "Forçar limite de requisições (429)",
   "chaosOffline": "Sem conexão",
   "chaosMalformed": "Respostas malformadas",
-  "bootErrorMessage": "Não foi possível iniciar o Lastro. Verifique o espaço livre do aparelho e tente de novo."
+  "bootErrorMessage": "Não foi possível iniciar o Lastro. Verifique o espaço livre do aparelho e tente de novo.",
+  "balanceInfo": "Como o saldo é calculado",
+  "balanceOpening": "Saldo de abertura em {date}",
+  "@balanceOpening": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceInflows": "{count, plural, =0{Nenhuma entrada concluída} =1{1 entrada concluída} other{{count} entradas concluídas}}",
+  "@balanceInflows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceOutflows": "{count, plural, =0{Nenhuma saída concluída} =1{1 saída concluída} other{{count} saídas concluídas}}",
+  "@balanceOutflows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceLeftOut": "O que fica de fora do saldo",
+  "balancePendingNote": "{count, plural, =0{Nenhuma transação pendente no momento.} =1{A liquidar: {amount} em 1 transação pendente. Ela entra no saldo quando for concluída.} other{A liquidar: {amount} em {count} transações pendentes. Elas entram no saldo quando forem concluídas.}}",
+  "@balancePendingNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceNotCountedNote": "{count, plural, =0{Nenhuma transação com falha ou estornada.} =1{1 transação com falha ou estornada. Ela aparece riscada no extrato e não muda o saldo.} other{{count} transações com falha ou estornadas. Elas aparecem riscadas no extrato e não mudam o saldo.}}",
+  "@balanceNotCountedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceBeforeOpeningNote": "{count, plural, =1{1 transação anterior à abertura já está dentro do saldo de abertura.} other{{count} transações anteriores à abertura já estão dentro do saldo de abertura.}}",
+  "@balanceBeforeOpeningNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceCryptoNote": "Carteira cripto: {amount} pela cotação atual. Ela não soma no saldo em reais; compras e vendas de cripto entram como saídas e entradas.",
+  "@balanceCryptoNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceFiltersTitle": "Período e filtros",
+  "balanceFiltersNote": "O saldo usa todo o histórico sincronizado. O período escolhido no painel e os filtros do extrato mudam só os totais, o gráfico e a lista, nunca o saldo.",
+  "balanceSourceNote": "Calculado no aparelho a partir do extrato salvo, que é atualizado a cada sincronização."
 }

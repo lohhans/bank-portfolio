@@ -10,12 +10,19 @@ import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/widgets/amount_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bloco de saldo em destaque (identidade "Lastro").
+/// Bloco de saldo em destaque (identidade "Lastro"). Tocar no card, ou no
+/// ícone de informação, abre a explicação de como o saldo é calculado.
 class BalanceCard extends StatelessWidget {
-  const new({required this.summary, required this.hidden, super.key});
+  const new({
+    required this.summary,
+    required this.hidden,
+    required this.onExplain,
+    super.key,
+  });
 
   final DashboardSummary summary;
   final bool hidden;
+  final VoidCallback onExplain;
 
   @override
   Widget build(BuildContext context) {
@@ -30,69 +37,79 @@ class BalanceCard extends StatelessWidget {
       listener: (context, _) =>
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(l10n.authFailed))),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.primary,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.greeting(name),
-                style: text.bodyMedium?.copyWith(color: onHero),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+      child: Material(
+        key: AppKeys.balanceCard,
+        color: scheme.primary,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onExplain,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.greeting(name),
+                  style: text.bodyMedium?.copyWith(color: onHero),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Text(
                       l10n.availableBalance,
                       style: text.bodyMedium?.copyWith(color: onHero),
                     ),
-                  ),
-                  IconButton(
-                    key: AppKeys.balanceToggle,
-                    tooltip: hidden ? l10n.showBalance : l10n.hideBalance,
-                    color: onHero,
-                    icon: Icon(
-                      hidden
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
+                    IconButton(
+                      key: AppKeys.balanceInfo,
+                      tooltip: l10n.balanceInfo,
+                      color: onHero,
+                      iconSize: 18,
+                      icon: const Icon(Icons.info_outline),
+                      onPressed: onExplain,
                     ),
-                    onPressed: () => hidden
-                        ? balanceVm.reveal(reason: l10n.revealReason)
-                        : balanceVm.hide(),
+                    const Spacer(),
+                    IconButton(
+                      key: AppKeys.balanceToggle,
+                      tooltip: hidden ? l10n.showBalance : l10n.hideBalance,
+                      color: onHero,
+                      icon: Icon(
+                        hidden
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () => hidden
+                          ? balanceVm.reveal(reason: l10n.revealReason)
+                          : balanceVm.hide(),
+                    ),
+                  ],
+                ),
+                AmountText(
+                  summary.availableBalance,
+                  key: AppKeys.balanceAmount,
+                  hidden: hidden,
+                  style: text.headlineMedium?.copyWith(
+                    color: onHero,
+                    fontWeight: FontWeight.w700,
                   ),
-                ],
-              ),
-              AmountText(
-                summary.availableBalance,
-                key: AppKeys.balanceAmount,
-                hidden: hidden,
-                style: text.headlineMedium?.copyWith(
-                  color: onHero,
-                  fontWeight: FontWeight.w700,
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.pendingAmount(
-                  hidden
-                      ? context.money.masked
-                      : context.money.format(summary.pendingNet),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.pendingAmount(
+                    hidden
+                        ? context.money.masked
+                        : context.money.format(summary.pendingNet),
+                  ),
+                  style: text.bodySmall?.copyWith(color: onHero),
                 ),
-                style: text.bodySmall?.copyWith(color: onHero),
-              ),
-              BlocBuilder<SyncStatusViewModel, SyncStatus>(
-                builder: (context, sync) => _UpdatedLabel(
-                  lastSyncedAtUtc: sync.lastSyncedAtUtc,
-                  color: onHero,
+                BlocBuilder<SyncStatusViewModel, SyncStatus>(
+                  builder: (context, sync) => _UpdatedLabel(
+                    lastSyncedAtUtc: sync.lastSyncedAtUtc,
+                    color: onHero,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:lastro/domain/entities/account.dart';
+import 'package:lastro/domain/entities/balance_breakdown.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
 import 'package:lastro/domain/entities/quote.dart';
@@ -16,13 +17,54 @@ abstract final class LedgerCalculator {
   static Money availableBalance(
     Account account,
     Iterable<Transaction> transactions,
-  ) => transactions
-      .where(
-        (t) =>
-            t.countsTowardBalance &&
-            !t.occurredAt.isBefore(account.openingBalanceAt),
-      )
-      .fold(account.openingBalance, (sum, t) => sum + t.signedAmount);
+  ) => balanceBreakdown(account, transactions).available;
+
+  /// Composição do saldo disponível, parte por parte.
+  static BalanceBreakdown balanceBreakdown(
+    Account? account,
+    Iterable<Transaction> transactions,
+  ) {
+    if (account == null) return BalanceBreakdown.empty;
+    var inflow = Money.zero;
+    var outflow = Money.zero;
+    var pending = Money.zero;
+    var inflowCount = 0;
+    var outflowCount = 0;
+    var pendingCount = 0;
+    var notCounted = 0;
+    var beforeOpening = 0;
+    for (final t in transactions) {
+      switch (t.status) {
+        case TransactionStatus.pending:
+          pending += t.signedAmount;
+          pendingCount++;
+        case TransactionStatus.failed || TransactionStatus.reversed:
+          notCounted++;
+        case TransactionStatus.completed:
+          if (t.occurredAt.isBefore(account.openingBalanceAt)) {
+            beforeOpening++;
+          } else if (t.direction == TransactionDirection.inflow) {
+            inflow += t.amount;
+            inflowCount++;
+          } else {
+            outflow += t.amount;
+            outflowCount++;
+          }
+      }
+    }
+    return BalanceBreakdown(
+      openingBalance: account.openingBalance,
+      openingBalanceAt: account.openingBalanceAt,
+      completedInflow: inflow,
+      inflowCount: inflowCount,
+      completedOutflow: outflow,
+      outflowCount: outflowCount,
+      pendingNet: pending,
+      pendingCount: pendingCount,
+      notCountedCount: notCounted,
+      beforeOpeningCount: beforeOpening,
+    );
+  }
 
   /// Líquido das pendentes ("a liquidar"), fora do saldo disponível.
   static Money pendingNet(Iterable<Transaction> transactions) => transactions

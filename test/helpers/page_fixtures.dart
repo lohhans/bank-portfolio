@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lastro/domain/entities/balance_breakdown.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
 import 'package:lastro/domain/entities/quote.dart';
@@ -11,6 +12,7 @@ import 'package:lastro/domain/services/statement_grouping.dart';
 import 'package:lastro/domain/time/local_date.dart';
 import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
 import 'package:lastro/presentation/app/sync_status_view_model.dart';
+import 'package:lastro/presentation/dashboard/view/balance_explanation_sheet.dart';
 import 'package:lastro/presentation/dashboard/view/dashboard_page.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_state.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
@@ -43,7 +45,7 @@ class MockSyncVm extends MockCubit<SyncStatus> implements SyncStatusViewModel;
 
 /// Telas principais em estado "pronto" com dados fixos (acessibilidade e
 /// golden tests).
-enum FixturePage { dashboard, statement, detail }
+enum FixturePage { dashboard, balanceExplanation, statement, detail }
 
 const longText =
     'Pagamento recorrente de assinatura anual do serviço de streaming premium';
@@ -100,12 +102,25 @@ final List<Transaction> fixtureTransactions = [
   ),
 ];
 
+/// Saldo de R\$ 12.480,35: 5.000,00 + 13.427,97 − 5.947,62.
+final fixtureBalance = BalanceBreakdown(
+  openingBalance: const Money.cents(500000),
+  openingBalanceAt: DateTime.utc(2025, 11, 30),
+  completedInflow: const Money.cents(1342797),
+  inflowCount: 14,
+  completedOutflow: const Money.cents(594762),
+  outflowCount: 37,
+  pendingNet: const Money.cents(-12000),
+  pendingCount: 1,
+  notCountedCount: 2,
+  beforeOpeningCount: 0,
+);
+
 DashboardState fixtureDashboard() => DashboardState(
   status: ViewStatus.ready,
   summary: DashboardSummary(
     account: buildAccount(openingCents: 500000),
-    availableBalance: const Money.cents(1248035),
-    pendingNet: const Money.cents(-12000),
+    balance: fixtureBalance,
     totals: const PeriodTotals(
       inflow: Money.cents(821000),
       outflow: Money.cents(594762),
@@ -173,6 +188,16 @@ TransactionDetailState fixtureDetail() => TransactionDetailState(
       return (
         const DashboardPage(),
         [...common, BlocProvider<DashboardViewModel>.value(value: vm)],
+      );
+    case FixturePage.balanceExplanation:
+      return (
+        Scaffold(
+          body: BalanceExplanationSheet(
+            balance: fixtureBalance,
+            portfolio: fixtureDashboard().portfolio,
+          ),
+        ),
+        common,
       );
     case FixturePage.statement:
       final vm = MockStatementVm();
