@@ -32,6 +32,7 @@ Future<void> runWithObservability(
       ..sendDefaultPii = false
       ..tracesSampleRate = config.flavor == Flavor.dev ? 1.0 : 0.2
       ..beforeSend = scrubEvent
-      ..beforeBreadcrumb = scrubBreadcrumb;
+      ..beforeBreadcrumb = scrubBreadcrumb
+      ..beforeSendTransaction = scrubTransaction;
   }, appRunner: appRunner);
 }

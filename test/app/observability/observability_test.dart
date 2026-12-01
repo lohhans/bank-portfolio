@@ -83,6 +83,21 @@ void main() {
       expect(captured!.tracesSampleRate, 0.2);
       expect(captured!.beforeSend, isNotNull);
       expect(captured!.beforeBreadcrumb, isNotNull);
+      expect(captured!.beforeSendTransaction, isNotNull);
     },
   );
+
+  test('span data loses query strings and sensitive keys', () {
+    final changes = sanitizeSpanData({
+      'url.full': 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin',
+      'http.query': 'ids=bitcoin',
+      'http.method': 'GET',
+      'amount_cents': 10,
+    });
+    expect(changes, {
+      'url.full': 'https://api.coingecko.com/api/v3/simple/price',
+      'http.query': null,
+      'amount_cents': null,
+    });
+  });
 }
