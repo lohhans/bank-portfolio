@@ -126,5 +126,42 @@
         "type": "String"
       }
     }
+  },
+  "statementTitle": "Extrato",
+  "searchHint": "Buscar por descrição",
+  "filters": "Filtros",
+  "filtersCount": "Filtros · {count}",
+  "filterType": "Tipo",
+  "filterAll": "Todas",
+  "filterStatus": "Status",
+  "filterPeriod": "Período",
+  "clear": "Limpar",
+  "applyFilters": "Aplicar filtros",
+  "emptyFiltered": "Nenhuma transação para esses filtros.",
+  "clearFilters": "Limpar filtros",
+  "emptyStatement": "Nenhuma transação ainda.",
+  "loadMoreFailed": "Não foi possível carregar mais transações.",
+  "removeFilter": "Remover filtro {name}",
+  "dayNet": "Saldo do dia {amount}",
+  "@filtersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@removeFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@dayNet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

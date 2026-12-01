@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lastro/app/dependencies.dart';
 import 'package:lastro/presentation/dashboard/view/dashboard_page.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
 import 'package:lastro/presentation/settings/view/settings_page.dart';
+import 'package:lastro/presentation/shared/period_query_codec.dart';
 import 'package:lastro/presentation/statement/view/statement_page.dart';
+import 'package:lastro/presentation/statement/view_model/statement_view_model.dart';
 import 'package:lastro/presentation/transaction_detail/view/transaction_detail_page.dart';
 
 /// Nomes das rotas. A navegação usa sempre o nome, nunca o caminho.
@@ -39,7 +43,28 @@ GoRouter buildRouter() => GoRouter(
         GoRoute(
           path: 'extrato',
           name: AppRoutes.statement,
-          builder: (context, state) => const StatementPage(),
+          builder: (context, state) => BlocProvider(
+            create: (context) {
+              final deps = context.read<AppDependencies>();
+              final vm = StatementViewModel(
+                fetchPage: deps.fetchStatementPage,
+                watchSyncStatus: deps.watchSyncStatus,
+                syncLedger: deps.syncLedger,
+                tz: deps.tz,
+              );
+              final today = deps.tz.localDateOf(deps.clock.nowUtc());
+              unawaited(
+                vm.start(
+                  initialPeriod: PeriodQueryCodec.decode(
+                    state.uri.queryParameters['periodo'],
+                    today: today,
+                  ),
+                ),
+              );
+              return vm;
+            },
+            child: const StatementPage(),
+          ),
           routes: [
             GoRoute(
               path: 'transacao/:id',

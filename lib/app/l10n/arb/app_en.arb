@@ -45,5 +45,21 @@
   "showBalance": "Show balance",
   "revealReason": "Confirm your identity to show the balance",
   "authFailed": "Couldn't confirm your identity. The balance stays hidden.",
-  "settings": "Settings"
+  "settings": "Settings",
+  "statementTitle": "Statement",
+  "searchHint": "Search by description",
+  "filters": "Filters",
+  "filtersCount": "Filters · {count}",
+  "filterType": "Type",
+  "filterAll": "All",
+  "filterStatus": "Status",
+  "filterPeriod": "Period",
+  "clear": "Clear",
+  "applyFilters": "Apply filters",
+  "emptyFiltered": "No transactions for these filters.",
+  "clearFilters": "Clear filters",
+  "emptyStatement": "No transactions yet.",
+  "loadMoreFailed": "Couldn't load more transactions.",
+  "removeFilter": "Remove filter {name}",
+  "dayNet": "Day net {amount}"
 }
