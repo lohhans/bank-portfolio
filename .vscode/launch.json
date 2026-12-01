@@ -1,0 +1,54 @@
+{
+    // Configurações de execução do Lastro por flavor.
+    // Os arquivos .env.dev e .env.prod ficam fora do Git: crie-os a partir do
+    // .env.example (veja o README).
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Lastro Dev",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main_dev.dart",
+            "args": [
+                "--flavor",
+                "dev",
+                "--dart-define-from-file=.env.dev"
+            ]
+        },
+        {
+            "name": "Lastro Dev (profile)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "program": "lib/main_dev.dart",
+            "args": [
+                "--flavor",
+                "dev",
+                "--dart-define-from-file=.env.dev"
+            ]
+        },
+        {
+            "name": "Lastro Prod",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main_prod.dart",
+            "args": [
+                "--flavor",
+                "prod",
+                "--dart-define-from-file=.env.prod"
+            ]
+        },
+        {
+            "name": "Lastro Prod (release)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "program": "lib/main_prod.dart",
+            "args": [
+                "--flavor",
+                "prod",
+                "--dart-define-from-file=.env.prod"
+            ]
+        }
+    ]
+}
