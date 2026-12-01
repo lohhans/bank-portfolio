@@ -42,7 +42,13 @@ class CryptoCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${coinSymbol(p.coinId)} ${p.quantity}',
+                        [
+                          coinSymbol(p.coinId),
+                          if (hidden)
+                            '••••'
+                          else
+                            context.money.quantity(p.quantity),
+                        ].join(' '),
                         style: text.bodyMedium,
                       ),
                     ),

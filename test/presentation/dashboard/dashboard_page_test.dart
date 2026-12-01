@@ -141,6 +141,31 @@ void main() {
     expect(find.text(brl(r'R$_••••••')), findsWidgets);
   });
 
+  testWidgets('hidden also masks chart semantics and crypto quantities', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    when(() => balance.state)
+        .thenReturn(const BalanceVisibilityState(hidden: true));
+    await pumpPage(
+      tester,
+      DashboardState(
+        status: ViewStatus.ready,
+        summary: summary(),
+        portfolio: CryptoPortfolio(
+          positions: [
+            CryptoPosition(coinId: 'bitcoin', quantity: Decimal.parse('0.5')),
+          ],
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp(r'8\.210')), findsNothing);
+    await tester.scrollUntilVisible(find.text('Investimentos cripto'), 200);
+    expect(find.textContaining('0,5'), findsNothing);
+    expect(find.textContaining('0.5'), findsNothing);
+    handle.dispose();
+  });
+
   testWidgets('eye reveals through the view model when hidden', (tester) async {
     when(() => balance.state)
         .thenReturn(const BalanceVisibilityState(hidden: true));

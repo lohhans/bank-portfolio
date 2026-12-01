@@ -9,18 +9,31 @@ import 'package:material_ui/material_ui.dart';
 /// A altura das barras usa centavos convertidos para a escala do gráfico;
 /// é só desenho, nenhum cálculo financeiro passa por aqui.
 class FlowChart extends StatelessWidget {
-  const new({required this.series, required this.totals, super.key});
+  const new({
+    required this.series,
+    required this.totals,
+    this.hidden = false,
+    super.key,
+  });
 
   final List<FlowBucket> series;
   final PeriodTotals totals;
 
+  /// Com o saldo oculto, o resumo lido pelo leitor de tela não traz valores.
+  final bool hidden;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<LastroStatusColors>()!;
-    final summary = context.l10n.chartSummary(
-      context.money.format(totals.inflow),
-      context.money.format(totals.outflow),
-    );
+    final summary = hidden
+        ? context.l10n.chartSummary(
+            context.l10n.hiddenValue,
+            context.l10n.hiddenValue,
+          )
+        : context.l10n.chartSummary(
+            context.money.format(totals.inflow),
+            context.money.format(totals.outflow),
+          );
     final width = series.length > 20 ? 3.0 : 7.0;
     return Card(
       child: Padding(
