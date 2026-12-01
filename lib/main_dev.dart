@@ -1,4 +1,4 @@
-import 'package:lastro/app/lastro_app.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:lastro/app/bootstrap.dart';
+import 'package:lastro/app/config/app_config.dart';
 
-void main() => runApp(const LastroApp());
+Future<void> main() => bootstrap(AppConfig.fromEnvironment(Flavor.dev));

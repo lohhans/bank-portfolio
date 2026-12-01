@@ -1,0 +1,16 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Chaves estáveis para testes de widget e de integração.
+abstract final class AppKeys {
+  static const balanceAmount = Key('balance-amount');
+  static const balanceToggle = Key('balance-toggle');
+  static const seeStatement = Key('see-statement');
+  static const settingsButton = Key('settings-button');
+  static const filterButton = Key('filter-button');
+  static const applyFilters = Key('apply-filters');
+  static const clearFilters = Key('clear-filters');
+  static const searchField = Key('search-field');
+  static const statementList = Key('statement-list');
+  static const detailAmount = Key('detail-amount');
+  static const copyId = Key('copy-id');
+}

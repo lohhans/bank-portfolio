@@ -1,14 +1,81 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lastro/app/dependencies.dart';
+import 'package:lastro/app/l10n/gen/app_localizations.dart';
+import 'package:lastro/app/router.dart';
+import 'package:lastro/app/theme/lastro_theme.dart';
+import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
+import 'package:lastro/presentation/app/sync_status_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Raiz do aplicativo. Ganha dependências, rotas e tema nas próximas fases.
-class LastroApp extends StatelessWidget {
-  const new({super.key});
+/// Raiz do app: expõe as dependências, cria o estado global e o roteador.
+class LastroApp extends StatefulWidget {
+  const new({required this.dependencies, super.key});
+
+  final AppDependencies dependencies;
 
   @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'Lastro',
-      home: Scaffold(body: Center(child: Text('Lastro'))),
+  State<LastroApp> createState() => _LastroAppState();
+}
+
+class _LastroAppState extends State<LastroApp> {
+  late final GoRouter _router = buildRouter();
+  late final SyncStatusViewModel _sync;
+  late final BalanceVisibilityViewModel _balance;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    final deps = widget.dependencies;
+    _sync = SyncStatusViewModel(
+      watchSyncStatus: deps.watchSyncStatus,
+      syncLedger: deps.syncLedger,
+      clock: deps.clock,
+    )..start();
+    _balance = BalanceVisibilityViewModel(
+      preferences: deps.preferencesRepository,
+      revealBalance: deps.revealBalance,
     );
+    unawaited(_balance.load());
+    _lifecycle = AppLifecycleListener(onResume: _sync.onAppResumed);
   }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _router.dispose();
+    unawaited(_sync.close());
+    unawaited(_balance.close());
+    super.dispose();
+  }
+
+  static Locale _resolveLocale(Locale? device, Iterable<Locale> supported) {
+    for (final locale in supported) {
+      if (locale.languageCode == device?.languageCode) return locale;
+    }
+    return const Locale('pt');
+  }
+
+  @override
+  Widget build(BuildContext context) => RepositoryProvider.value(
+    value: widget.dependencies,
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _sync),
+        BlocProvider.value(value: _balance),
+      ],
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        theme: lastroLightTheme(),
+        darkTheme: lastroDarkTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localeResolutionCallback: _resolveLocale,
+        routerConfig: _router,
+      ),
+    ),
+  );
 }
