@@ -37,6 +37,8 @@ cp .env.example .env.dev
 cp .env.example .env.prod
 ```
 
+No `.env.prod`, use `PINNING_ENABLED=true` (o CI já gera o arquivo assim). Com o valor do exemplo (`false`), o APK de produção sai sem certificate pinning.
+
 | Variável | Uso | Sem valor |
 |---|---|---|
 | `COINGECKO_API_KEY` | Chave gratuita do [plano Demo da CoinGecko](https://www.coingecko.com/en/api/pricing), enviada no header `x-cg-demo-api-key` | Usa o endpoint público, com limite menor |
@@ -183,6 +185,8 @@ Diagramas e fluxo de dados: [docs/architecture.md](docs/architecture.md). Como a
 
 - **Backend simulado.** O extrato é gerado no próprio app a partir de uma semente e de uma data âncora gravada na primeira execução. Trocar por um backend real significa trocar o `HttpClientAdapter` do cliente bancário.
 - **Histórico completo na primeira sincronização.** Funciona bem para uma conta com um ano de dados (cerca de 650 transações). Para contas com anos de histórico, o próximo passo seria sincronizar por janela de datas.
+- **Leituras do dashboard.** Cada gravação no banco recalcula o resumo a partir de todas as transações. Com um ano de dados isso é imperceptível; para volumes muito maiores, o caminho seria agregar no SQL.
+- **Chave da CoinGecko no APK.** Variáveis de `--dart-define` são compiladas no app e podem ser extraídas. Para uma chave Demo gratuita o risco é aceitável; uma chave paga deveria ficar atrás de um backend próprio.
 - **Páginas que completam o dia.** Para nunca dividir um dia local entre páginas, uma página pode passar de 30 itens.
 - **Biometria.** Se o aparelho não tiver biometria nem PIN, padrão ou senha cadastrados, o saldo oculto é exibido sem autenticação.
 - **Pinning de CA.** Se a CoinGecko trocar de autoridade certificadora para uma fora da lista pinada, as cotações deixam de carregar até uma nova versão do app. Pinar a raiz, e não o certificado folha, evita quebrar a cada renovação do certificado.
