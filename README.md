@@ -150,7 +150,20 @@ Três workflows em `.github/workflows/`:
 |---|---|---|
 | `ci.yml` | Todo PR e push na `main` | Formatação, análise estática, testes com cobertura, piso de 70%, relatório HTML e APK release ofuscado como artefato |
 | `integration.yml` | PR para a `main` e manual | Teste de integração num emulador Android (API 34) |
-| `release.yml` | Tag `v*` | APK release ofuscado anexado a um GitHub Release |
+| `release.yml` | Tag `v*` | Confere se a tag bate com o `version` do pubspec e publica um GitHub Release com os APKs ofuscados de prod e de dev, cada um com seus símbolos |
+
+### Publicar uma versão
+
+1. Num PR, atualize `version` no `pubspec.yaml` (ex.: `1.0.2+3`; o número depois do `+` é o versionCode e precisa sempre aumentar).
+2. Depois do merge, crie a tag no commit da `main` e envie: `git tag v1.0.2 && git push origin v1.0.2`.
+
+Se a tag não for `v` + a versão do pubspec, a release falha logo no primeiro passo (`tool/check_release_version.sh`). A release traz:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `lastro-vX.Y.Z-prod.apk` | App de produção (`dev.lohhans.lastro`), com certificate pinning |
+| `lastro-vX.Y.Z-dev.apk` | App de dev (`dev.lohhans.lastro.dev`), instala ao lado do prod e tem o painel de simulação de rede nos Ajustes |
+| `lastro-vX.Y.Z-<flavor>-symbols.tar.gz` | Símbolos para ler stack traces ofuscados de cada APK |
 
 Secrets opcionais do repositório: `COINGECKO_API_KEY`, `SENTRY_DSN` e, para assinar com chave própria, `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`.
 
