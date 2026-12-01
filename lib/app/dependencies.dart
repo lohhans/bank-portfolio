@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lastro/app/config/app_config.dart';
 import 'package:lastro/core/logging/app_logger.dart';
@@ -8,6 +9,7 @@ import 'package:lastro/data/local/database_key_store.dart';
 import 'package:lastro/data/local/database_opener.dart';
 import 'package:lastro/data/network/coingecko_key_interceptor.dart';
 import 'package:lastro/data/network/dio_factory.dart';
+import 'package:lastro/data/network/pinning.dart';
 import 'package:lastro/data/remote/bank_api/bank_api_client.dart';
 import 'package:lastro/data/remote/coingecko/coingecko_client.dart';
 import 'package:lastro/data/remote/fake_backend/chaos.dart';
@@ -89,7 +91,9 @@ class AppDependencies {
     );
     final coinGeckoDio = createDio(
       baseUrl: AppConfig.coinGeckoBaseUrl,
-      adapter: coinGeckoAdapter,
+      adapter:
+          coinGeckoAdapter ??
+          (config.pinningEnabled ? await _pinnedAdapter() : null),
       logger: logger,
       logRequests: isDev,
       extra: [CoinGeckoKeyInterceptor(config.coinGeckoApiKey)],
@@ -123,6 +127,19 @@ class AppDependencies {
       chaosController: isDev ? chaos : null,
     );
   }
+
+  /// Raízes da cadeia da CoinGecko (GTS Root R4) e reservas.
+  static const pinnedCas = [
+    'assets/certs/gts_root_r4.pem',
+    'assets/certs/gts_root_r1.pem',
+    'assets/certs/isrg_root_x1.pem',
+  ];
+
+  static Future<HttpClientAdapter> _pinnedAdapter() async =>
+      createPinnedAdapter([
+        for (final path in pinnedCas)
+          (await rootBundle.load(path)).buffer.asUint8List(),
+      ]);
 
   final AppConfig config;
   final Clock clock;
