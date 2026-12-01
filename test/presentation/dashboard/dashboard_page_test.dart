@@ -129,6 +129,29 @@ void main() {
     expect(find.text('Salário ACME'), findsOneWidget);
   });
 
+  testWidgets('updated label ages while the screen stays open', (tester) async {
+    final clock = FixedClock(DateTime.utc(2026, 11, 30, 15));
+    when(() => sync.state).thenReturn(
+      SyncStatus(lastSyncedAtUtc: DateTime.utc(2026, 11, 30, 14, 59, 30)),
+    );
+    when(
+      () => vm.state,
+    ).thenReturn(DashboardState(status: ViewStatus.ready, summary: summary()));
+    await tester.pumpApp(
+      const DashboardPage(),
+      clock: clock,
+      blocs: [
+        BlocProvider<DashboardViewModel>.value(value: vm),
+        BlocProvider<BalanceVisibilityViewModel>.value(value: balance),
+        BlocProvider<SyncStatusViewModel>.value(value: sync),
+      ],
+    );
+    expect(find.text('Atualizado agora'), findsOneWidget);
+    clock.advance(const Duration(minutes: 10));
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('Atualizado há 10 min'), findsOneWidget);
+  });
+
   testWidgets('hidden masks every amount', (tester) async {
     when(() => balance.state)
         .thenReturn(const BalanceVisibilityState(hidden: true));
