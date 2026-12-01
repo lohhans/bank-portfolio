@@ -8,9 +8,12 @@ import 'package:lastro/app/l10n/gen/app_localizations.dart';
 import 'package:lastro/app/router.dart';
 import 'package:lastro/app/theme/lastro_theme.dart';
 import 'package:lastro/core/time/clock.dart';
+import 'package:lastro/domain/repositories/preferences_repository.dart';
 import 'package:lastro/domain/time/time_zone_converter.dart';
 import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
 import 'package:lastro/presentation/app/sync_status_view_model.dart';
+import 'package:lastro/presentation/settings/view_model/settings_state.dart';
+import 'package:lastro/presentation/settings/view_model/settings_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Raiz do app: expõe as dependências, cria o estado global e o roteador.
@@ -27,6 +30,7 @@ class _LastroAppState extends State<LastroApp> {
   late final GoRouter _router = buildRouter();
   late final SyncStatusViewModel _sync;
   late final BalanceVisibilityViewModel _balance;
+  late final SettingsViewModel _settings;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -43,6 +47,11 @@ class _LastroAppState extends State<LastroApp> {
       revealBalance: deps.revealBalance,
     );
     unawaited(_balance.load());
+    _settings = SettingsViewModel(
+      preferences: deps.preferencesRepository,
+      chaos: deps.chaosController,
+    );
+    unawaited(_settings.load());
     _lifecycle = AppLifecycleListener(onResume: _sync.onAppResumed);
   }
 
@@ -52,6 +61,7 @@ class _LastroAppState extends State<LastroApp> {
     _router.dispose();
     unawaited(_sync.close());
     unawaited(_balance.close());
+    unawaited(_settings.close());
     super.dispose();
   }
 
@@ -75,15 +85,26 @@ class _LastroAppState extends State<LastroApp> {
       providers: [
         BlocProvider.value(value: _sync),
         BlocProvider.value(value: _balance),
+        BlocProvider.value(value: _settings),
       ],
-      child: MaterialApp.router(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: lastroLightTheme(),
-        darkTheme: lastroDarkTheme(),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localeResolutionCallback: _resolveLocale,
-        routerConfig: _router,
+      child: BlocBuilder<SettingsViewModel, SettingsState>(
+        builder: (context, settings) => MaterialApp.router(
+          themeMode: switch (settings.theme) {
+            AppThemePreference.system => ThemeMode.system,
+            AppThemePreference.light => ThemeMode.light,
+            AppThemePreference.dark => ThemeMode.dark,
+          },
+          locale: settings.localeCode == null
+              ? null
+              : Locale(settings.localeCode!),
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: lastroLightTheme(),
+          darkTheme: lastroDarkTheme(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localeResolutionCallback: _resolveLocale,
+          routerConfig: _router,
+        ),
       ),
     ),
   );
