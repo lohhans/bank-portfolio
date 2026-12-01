@@ -10,6 +10,7 @@ import 'package:lastro/domain/repositories/preferences_repository.dart';
 import 'package:lastro/domain/repositories/quote_repository.dart';
 import 'package:lastro/domain/repositories/sync_repository.dart';
 import 'package:lastro/domain/services/biometric_authenticator.dart';
+import 'package:lastro/domain/services/network_status.dart';
 import 'package:lastro/domain/time/date_range.dart';
 import 'package:lastro/domain/transaction_filter.dart';
 
@@ -151,4 +152,20 @@ class FakeBiometricAuthenticator implements BiometricAuthenticator {
     calls++;
     return outcome;
   }
+}
+
+class FakeNetworkStatus implements NetworkStatus {
+  final _changes = StreamController<bool>.broadcast();
+  bool online = true;
+
+  void set(bool value) {
+    online = value;
+    _changes.add(value);
+  }
+
+  @override
+  Future<bool> isOnline() async => online;
+
+  @override
+  Stream<bool> get onChange => _changes.stream;
 }

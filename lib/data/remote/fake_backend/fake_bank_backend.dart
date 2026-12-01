@@ -19,6 +19,7 @@ class FakeBankBackend implements HttpClientAdapter {
     required this._chaos,
     Random? random,
     Future<void> Function(Duration)? sleep,
+    this._isOnline,
   }) : _random = random ?? Random(),
        _sleep = sleep ?? Future<void>.delayed;
 
@@ -30,6 +31,10 @@ class FakeBankBackend implements HttpClientAdapter {
   final Random _random;
   final Future<void> Function(Duration) _sleep;
 
+  /// Conectividade real do aparelho: sem rede, o servidor simulado fica
+  /// inalcançável como um servidor de verdade ficaria.
+  final Future<bool> Function()? _isOnline;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -39,7 +44,8 @@ class FakeBankBackend implements HttpClientAdapter {
     final chaos = _chaos.config;
     final spread = chaos.maxLatency - chaos.minLatency;
     await _sleep(chaos.minLatency + spread * _random.nextDouble());
-    if (chaos.offline) {
+    final isOnline = _isOnline;
+    if (chaos.offline || (isOnline != null && !await isOnline())) {
       throw DioException(
         requestOptions: options,
         type: DioExceptionType.connectionError,
