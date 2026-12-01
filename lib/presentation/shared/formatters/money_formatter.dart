@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:intl/intl.dart';
 import 'package:lastro/domain/money.dart';
 
@@ -26,6 +27,10 @@ class MoneyFormatter {
         : (signed && money.isPositive ? '+' : '');
     return '${sign}R\$$_nbsp$reais$_decimalSeparator$cents';
   }
+
+  /// Quantidade de cripto com o separador decimal do idioma, sem arredondar.
+  String quantity(Decimal value) =>
+      value.toString().replaceFirst('.', _decimalSeparator);
 
   /// Valor mascarado quando o saldo está oculto.
   String get masked => 'R\$$_nbsp••••••';

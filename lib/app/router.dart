@@ -10,6 +10,7 @@ import 'package:lastro/presentation/shared/period_query_codec.dart';
 import 'package:lastro/presentation/statement/view/statement_page.dart';
 import 'package:lastro/presentation/statement/view_model/statement_view_model.dart';
 import 'package:lastro/presentation/transaction_detail/view/transaction_detail_page.dart';
+import 'package:lastro/presentation/transaction_detail/view_model/transaction_detail_view_model.dart';
 
 /// Nomes das rotas. A navegação usa sempre o nome, nunca o caminho.
 abstract final class AppRoutes {
@@ -69,7 +70,16 @@ GoRouter buildRouter() => GoRouter(
             GoRoute(
               path: 'transacao/:id',
               name: AppRoutes.transactionDetail,
-              builder: (context, state) => const TransactionDetailPage(),
+              builder: (context, state) => BlocProvider(
+                create: (context) {
+                  final deps = context.read<AppDependencies>();
+                  return TransactionDetailViewModel(
+                    watchTransaction: deps.watchTransaction,
+                    watchQuote: deps.watchQuote,
+                  )..start(state.pathParameters['id'] ?? '');
+                },
+                child: const TransactionDetailPage(),
+              ),
             ),
           ],
         ),

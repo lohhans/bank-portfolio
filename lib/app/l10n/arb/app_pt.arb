@@ -163,5 +163,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "detailTitle": "Detalhes da transação",
+  "fieldDescription": "Descrição",
+  "fieldDateTime": "Data e hora",
+  "fieldType": "Tipo",
+  "fieldMethod": "Método",
+  "fieldStatus": "Status",
+  "fieldCounterparty": "Contraparte",
+  "fieldQuantity": "Quantidade",
+  "fieldExecutionPrice": "Cotação na execução",
+  "fieldCurrentPrice": "Cotação atual",
+  "fieldId": "Identificador",
+  "copyId": "Copiar identificador",
+  "idCopied": "Identificador copiado",
+  "notFound": "Transação não encontrada.",
+  "methodPix": "PIX",
+  "methodTed": "TED",
+  "methodBoleto": "Boleto",
+  "methodCard": "Cartão",
+  "methodSalary": "Salário",
+  "methodCryptoBuy": "Compra de cripto",
+  "methodCryptoSell": "Venda de cripto",
+  "methodRefund": "Estorno"
 }
