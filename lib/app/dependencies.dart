@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lastro/app/config/app_config.dart';
+import 'package:lastro/app/observability/sentry_logger.dart';
 import 'package:lastro/core/logging/app_logger.dart';
 import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/data/device/local_auth_biometric_authenticator.dart';
@@ -35,6 +36,7 @@ import 'package:lastro/domain/use_cases/watch_quote.dart';
 import 'package:lastro/domain/use_cases/watch_sync_status.dart';
 import 'package:lastro/domain/use_cases/watch_transaction.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:sentry_dio/sentry_dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Raiz de composição: o único lugar que conhece todas as camadas.
@@ -64,7 +66,10 @@ class AppDependencies {
     String databaseName = 'lastro.sqlite',
   }) async {
     final isDev = config.flavor == Flavor.dev;
-    final logger = isDev ? const DeveloperLogger() : const NoopLogger();
+    final hasSentry = config.sentryDsn != null;
+    final logger = isDev
+        ? const DeveloperLogger()
+        : (hasSentry ? const SentryLogger() : const NoopLogger());
     final prefs = SharedPreferencesAsync();
 
     // A âncora fixa o histórico simulado na primeira execução.
@@ -98,6 +103,10 @@ class AppDependencies {
       logRequests: isDev,
       extra: [CoinGeckoKeyInterceptor(config.coinGeckoApiKey)],
     );
+    if (hasSentry) {
+      bankDio.addSentry();
+      coinGeckoDio.addSentry();
+    }
     final db = await openEncryptedDatabase(
       keyStore: DatabaseKeyStore(const FlutterSecureStorage()),
       fileName: databaseName,
