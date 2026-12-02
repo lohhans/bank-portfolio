@@ -265,5 +265,99 @@
   "balanceFiltersTitle": "Período e filtros",
   "balanceFiltersNote": "O saldo usa todo o histórico sincronizado. O período escolhido no painel e os filtros do extrato mudam só os totais, o gráfico e a lista, nunca o saldo.",
   "balanceSourceNote": "Calculado no aparelho a partir do extrato salvo, que é atualizado a cada sincronização.",
-  "chaosCoinGeckoSection": "CoinGecko (somente dev)"
+  "chaosCoinGeckoSection": "CoinGecko (somente dev)",
+  "portfolioTitle": "Carteira cripto",
+  "portfolioValue": "Valor atual",
+  "portfolioCost": "Investido (custo)",
+  "portfolioUnrealized": "Resultado",
+  "portfolioRealized": "Realizado em vendas",
+  "portfolioAllocation": "Distribuição",
+  "portfolioCoins": "Moedas",
+  "portfolioClosed": "Encerradas",
+  "portfolioEmpty": "Suas compras de cripto aparecem aqui.",
+  "openPortfolio": "Ver carteira",
+  "change24hUp": "alta de {percent} em 24 horas",
+  "@change24hUp": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "change24hDown": "queda de {percent} em 24 horas",
+  "@change24hDown": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "change24hLabel": "{percent} 24h",
+  "@change24hLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rateLimitBanner": "{seconds, plural, =1{Cotações limitadas pela CoinGecko. Nova tentativa em 1 s.} other{Cotações limitadas pela CoinGecko. Nova tentativa em {seconds} s.}}",
+  "@rateLimitBanner": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "coinNotFound": "Moeda não encontrada.",
+  "rangeDay": "24h",
+  "rangeWeek": "7d",
+  "rangeMonth": "30d",
+  "rangeQuarter": "90d",
+  "rangeYear": "1a",
+  "rangeDescDay": "nas últimas 24 horas",
+  "rangeDescWeek": "nos últimos 7 dias",
+  "rangeDescMonth": "nos últimos 30 dias",
+  "rangeDescQuarter": "nos últimos 90 dias",
+  "rangeDescYear": "no último ano",
+  "chartSemantics": "Preço de {min} a {max} {period}, variação de {change}",
+  "@chartSemantics": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "historyError": "Não foi possível carregar o gráfico.",
+  "marketSection": "Mercado",
+  "marketHigh24h": "Máxima 24h",
+  "marketLow24h": "Mínima 24h",
+  "marketCap": "Capitalização",
+  "marketVolume": "Volume 24h",
+  "positionTitle": "Minha posição",
+  "positionQuantity": "Quantidade",
+  "positionAverage": "Preço médio",
+  "positionCost": "Custo",
+  "positionValue": "Valor atual",
+  "positionClosed": "Você vendeu toda a posição.",
+  "skippedSellsNote": "{count, plural, =1{1 venda foi ignorada por ser maior que a posição na época.} other{{count} vendas foram ignoradas por serem maiores que a posição na época.}}",
+  "@skippedSellsNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tradesTitle": "Operações",
+  "rateLimitSemantics": "Cotações limitadas pela CoinGecko. O app tenta de novo em instantes.",
+  "rateLimitStill": "Cotações ainda limitadas pela CoinGecko.",
+  "retryNow": "Tentar agora"
 }

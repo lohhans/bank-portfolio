@@ -380,4 +380,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(location, '/extrato?periodo=30d');
   });
+  testWidgets('crypto card opens the portfolio by name', (tester) async {
+    when(() => vm.state).thenReturn(
+      DashboardState(
+        status: ViewStatus.ready,
+        summary: summary(),
+        portfolio: fixtureDashboard().portfolio,
+      ),
+    );
+    String? location;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const DashboardPage(),
+          routes: [
+            GoRoute(
+              path: 'cripto',
+              name: AppRoutes.portfolio,
+              builder: (_, state) {
+                location = state.uri.toString();
+                return const SizedBox();
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<TimeZoneConverter>.value(value: testTz),
+          RepositoryProvider<Clock>.value(
+            value: FixedClock(DateTime.utc(2026, 11, 30, 15)),
+          ),
+        ],
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DashboardViewModel>.value(value: vm),
+            BlocProvider<BalanceVisibilityViewModel>.value(value: balance),
+            BlocProvider<SyncStatusViewModel>.value(value: sync),
+          ],
+          child: MaterialApp.router(
+            theme: lastroLightTheme(),
+            locale: const Locale('pt'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(AppKeys.openPortfolio));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.openPortfolio));
+    await tester.pumpAndSettle();
+    expect(location, '/cripto');
+  });
 }

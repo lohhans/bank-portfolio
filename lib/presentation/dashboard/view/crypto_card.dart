@@ -1,10 +1,14 @@
+import 'package:go_router/go_router.dart';
+import 'package:lastro/app/router.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
+import 'package:lastro/presentation/shared/app_keys.dart';
 import 'package:lastro/presentation/shared/coin_symbols.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/widgets/amount_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Carteira cripto, separada do saldo disponível.
+/// Resumo da carteira cripto, separada do saldo disponível. Tocar abre a
+/// Carteira.
 class CryptoCard extends StatelessWidget {
   const new({required this.portfolio, required this.hidden, super.key});
 
@@ -17,63 +21,78 @@ class CryptoCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final quotedAt = portfolio.oldestQuoteAtUtc;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(l10n.cryptoTitle, style: text.titleSmall)),
-                if (quotedAt != null)
-                  Text(
-                    l10n.cryptoQuoteSource(
-                      context.dates.time(quotedAt, context.tz),
-                    ),
-                    style: text.bodySmall,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: AppKeys.cryptoCard,
+        onTap: () => context.pushNamed(AppRoutes.portfolio),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.cryptoTitle, style: text.titleSmall),
                   ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            for (final p in portfolio.positions)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        [
-                          coinSymbol(p.coinId),
-                          if (hidden)
-                            '••••'
-                          else
-                            context.money.quantity(p.quantity),
-                        ].join(' '),
-                        style: text.bodyMedium,
+                  if (quotedAt != null)
+                    Text(
+                      l10n.cryptoQuoteSource(
+                        context.dates.time(quotedAt, context.tz),
                       ),
+                      style: text.bodySmall,
                     ),
-                    if (p.value == null)
-                      Text(l10n.quoteUnavailable, style: text.bodySmall)
-                    else
-                      AmountText(p.value!, hidden: hidden),
-                  ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              for (final p in portfolio.positions)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          [
+                            coinSymbol(p.coinId),
+                            if (hidden)
+                              '••••'
+                            else
+                              context.money.quantity(p.quantity),
+                          ].join(' '),
+                          style: text.bodyMedium,
+                        ),
+                      ),
+                      if (p.value == null)
+                        Text(l10n.quoteUnavailable, style: text.bodySmall)
+                      else
+                        AmountText(p.value!, hidden: hidden),
+                    ],
+                  ),
+                ),
+              const Divider(),
+              Align(
+                alignment: Alignment.centerRight,
+                child: AmountText(
+                  portfolio.total,
+                  hidden: hidden,
+                  style: text.titleMedium,
                 ),
               ),
-            const Divider(),
-            Align(
-              alignment: Alignment.centerRight,
-              child: AmountText(
-                portfolio.total,
-                hidden: hidden,
-                style: text.titleMedium,
+              if (portfolio.isPartial)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(l10n.cryptoPartial, style: text.bodySmall),
+                ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: AppKeys.openPortfolio,
+                  onPressed: () => context.pushNamed(AppRoutes.portfolio),
+                  child: Text(l10n.openPortfolio),
+                ),
               ),
-            ),
-            if (portfolio.isPartial)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(l10n.cryptoPartial, style: text.bodySmall),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
