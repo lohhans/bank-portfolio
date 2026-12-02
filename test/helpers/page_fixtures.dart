@@ -1,9 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lastro/domain/crypto_range.dart';
 import 'package:lastro/domain/entities/balance_breakdown.dart';
+import 'package:lastro/domain/entities/coin_detail.dart';
+import 'package:lastro/domain/entities/coin_position.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
+import 'package:lastro/domain/entities/investment_portfolio.dart';
+import 'package:lastro/domain/entities/price_history.dart';
 import 'package:lastro/domain/entities/quote.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/entities/transaction.dart';
@@ -12,10 +17,16 @@ import 'package:lastro/domain/services/statement_grouping.dart';
 import 'package:lastro/domain/time/local_date.dart';
 import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
 import 'package:lastro/presentation/app/sync_status_view_model.dart';
+import 'package:lastro/presentation/coin_detail/view/coin_detail_page.dart';
+import 'package:lastro/presentation/coin_detail/view_model/coin_detail_state.dart';
+import 'package:lastro/presentation/coin_detail/view_model/coin_detail_view_model.dart';
 import 'package:lastro/presentation/dashboard/view/balance_explanation_sheet.dart';
 import 'package:lastro/presentation/dashboard/view/dashboard_page.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_state.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
+import 'package:lastro/presentation/portfolio/view/portfolio_page.dart';
+import 'package:lastro/presentation/portfolio/view_model/portfolio_state.dart';
+import 'package:lastro/presentation/portfolio/view_model/portfolio_view_model.dart';
 import 'package:lastro/presentation/shared/view_status.dart';
 import 'package:lastro/presentation/statement/view/statement_page.dart';
 import 'package:lastro/presentation/statement/view_model/statement_state.dart';
@@ -43,9 +54,118 @@ class MockBalanceVm extends MockCubit<BalanceVisibilityState>
 
 class MockSyncVm extends MockCubit<SyncStatus> implements SyncStatusViewModel;
 
+class MockPortfolioVm extends MockCubit<PortfolioState>
+    implements PortfolioViewModel;
+
+class MockCoinDetailVm extends MockCubit<CoinDetailState>
+    implements CoinDetailViewModel;
+
+final _fixtureQuotedAt = DateTime.utc(2026, 11, 30, 14, 57);
+
+Quote _fixtureQuote(String id, String name, String price, String change) =>
+    Quote(
+      coinId: id,
+      name: name,
+      priceBrl: Decimal.parse(price),
+      change24hPercent: Decimal.parse(change),
+      high24h: Decimal.parse(price) * Decimal.parse('1.02'),
+      low24h: Decimal.parse(price) * Decimal.parse('0.98'),
+      marketCap: Decimal.parse('7012345678901'),
+      volume24h: Decimal.parse('98765432.1'),
+      quotedAtUtc: _fixtureQuotedAt,
+      sparkline7d: [
+        for (final p in ['0.97', '0.99', '0.98', '1.01', '1.0', '1.02', '1'])
+          Decimal.parse(price) * Decimal.parse(p),
+      ],
+    );
+
+/// Carteira com BTC e ETH cotados, SOL sem cotação e DOGE encerrada.
+PortfolioState fixturePortfolioState() => PortfolioState(
+  status: ViewStatus.ready,
+  portfolio: InvestmentPortfolio(
+    open: [
+      CoinPosition(
+        coinId: 'bitcoin',
+        quantity: Decimal.parse('0.01'),
+        cost: const Money.cents(300000),
+        realized: Money.zero,
+        skippedSells: 0,
+        quote: _fixtureQuote('bitcoin', 'Bitcoin', '354610.12', '-1.5'),
+      ),
+      CoinPosition(
+        coinId: 'ethereum',
+        quantity: Decimal.parse('0.1'),
+        cost: const Money.cents(150000),
+        realized: const Money.cents(2500),
+        skippedSells: 0,
+        quote: _fixtureQuote('ethereum', 'Ethereum', '18250.5', '0.8'),
+      ),
+      CoinPosition(
+        coinId: 'solana',
+        quantity: Decimal.one,
+        cost: const Money.cents(100000),
+        realized: Money.zero,
+        skippedSells: 0,
+      ),
+    ],
+    closed: [
+      CoinPosition(
+        coinId: 'dogecoin',
+        quantity: Decimal.zero,
+        cost: Money.zero,
+        realized: const Money.cents(-1200),
+        skippedSells: 0,
+      ),
+    ],
+  ),
+);
+
+CoinDetailState fixtureCoinDetailState() {
+  final quote = _fixtureQuote('bitcoin', 'Bitcoin', '354610.12', '-1.5');
+  return CoinDetailState(
+    status: ViewStatus.ready,
+    detail: CoinDetail(
+      coinId: 'bitcoin',
+      quote: quote,
+      position: CoinPosition(
+        coinId: 'bitcoin',
+        quantity: Decimal.parse('0.01'),
+        cost: const Money.cents(300000),
+        realized: const Money.cents(12000),
+        skippedSells: 1,
+        quote: quote,
+      ),
+      trades: [
+        for (final t in fixtureTransactions)
+          if (t.crypto?.coinId == 'bitcoin') t,
+      ],
+    ),
+    historyStatus: ViewStatus.ready,
+    history: PriceHistory(
+      coinId: 'bitcoin',
+      range: CryptoRange.month,
+      points: [
+        for (var i = 0; i < 30; i++)
+          PricePoint(
+            DateTime.utc(2026, 11, 1 + i),
+            Decimal.fromInt(340000 + (i % 7) * 2500 + i * 300),
+          ),
+      ],
+      fetchedAtUtc: _fixtureQuotedAt,
+    ),
+  );
+}
+
 /// Telas principais em estado "pronto" com dados fixos (acessibilidade e
 /// golden tests).
-enum FixturePage { dashboard, balanceExplanation, statement, detail }
+enum FixturePage {
+  dashboard,
+  balanceExplanation,
+  portfolio,
+  coinDetail,
+  statement,
+  detail,
+}
 
 const longText =
     'Pagamento recorrente de assinatura anual do serviço de streaming premium';
@@ -198,6 +318,20 @@ TransactionDetailState fixtureDetail() => TransactionDetailState(
           ),
         ),
         common,
+      );
+    case FixturePage.portfolio:
+      final vm = MockPortfolioVm();
+      when(() => vm.state).thenReturn(fixturePortfolioState());
+      return (
+        const PortfolioPage(),
+        [...common, BlocProvider<PortfolioViewModel>.value(value: vm)],
+      );
+    case FixturePage.coinDetail:
+      final vm = MockCoinDetailVm();
+      when(() => vm.state).thenReturn(fixtureCoinDetailState());
+      return (
+        const CoinDetailPage(),
+        [...common, BlocProvider<CoinDetailViewModel>.value(value: vm)],
       );
     case FixturePage.statement:
       final vm = MockStatementVm();

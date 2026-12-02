@@ -109,4 +109,55 @@ void main() {
     expect(find.widgetWithText(InputChip, 'Concluída'), findsOneWidget);
     expect(find.text('Filtros · 2'), findsOneWidget);
   });
+
+  testWidgets('home → carteira → moeda → transação', (tester) async {
+    final now = DateTime.utc(2026, 11, 30, 15);
+    final prefs = SharedPreferencesAsync();
+    await prefs.setInt(AppDependencies.anchorKey, now.millisecondsSinceEpoch);
+    await prefs.setString(PreferencesRepositoryImpl.localeKey, 'pt');
+    await prefs.setBool(PreferencesRepositoryImpl.balanceHiddenKey, false);
+
+    final deps = await AppDependencies.create(
+      const AppConfig(flavor: Flavor.dev),
+      clock: FixedClock(now),
+      coinGeckoAdapter: const FakeCoinGeckoAdapter(),
+      databaseName: 'it_${DateTime.now().microsecondsSinceEpoch}.sqlite',
+    );
+    await tester.pumpWidget(LastroApp(dependencies: deps));
+
+    await waitFor(tester, find.byKey(AppKeys.openPortfolio));
+    await tester.ensureVisible(find.byKey(AppKeys.openPortfolio));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.openPortfolio));
+
+    final btc = find.byKey(AppKeys.coinRow('bitcoin'));
+    await waitFor(tester, btc);
+    await tester.tap(btc);
+
+    // Preço fixo da CoinGecko simulada, vindo de /coins/markets.
+    await waitFor(
+      tester,
+      find.text(MoneyFormatter('pt').format(const Money.cents(35461000))),
+    );
+    final trade = find
+        .descendant(
+          of: find.byKey(AppKeys.coinDetailList),
+          matching: find.byType(TransactionTile),
+        )
+        .first;
+    await tester.dragUntilVisible(
+      trade,
+      find.byKey(AppKeys.coinDetailList),
+      const Offset(0, -300),
+    );
+    await tester.ensureVisible(trade);
+    await tester.pumpAndSettle();
+    final tileAmount = amountIn(
+      tester,
+      find.descendant(of: trade, matching: find.byType(AmountText)),
+    );
+    await tester.tap(trade);
+    await waitFor(tester, find.byKey(AppKeys.detailAmount));
+    expect(amountIn(tester, find.byKey(AppKeys.detailAmount)), tileAmount);
+  });
 }
