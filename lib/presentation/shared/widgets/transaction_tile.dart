@@ -1,3 +1,4 @@
+import 'package:lastro/app/theme/lastro_theme.dart';
 import 'package:lastro/domain/entities/transaction.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/widgets/amount_text.dart';
@@ -23,6 +24,9 @@ class TransactionTile extends StatelessWidget {
     final t = transaction;
     final theme = Theme.of(context);
     final isInflow = t.direction == TransactionDirection.inflow;
+    // Cor além da seta e do sinal: verde para entrada, coral para saída.
+    final flowColors = theme.extension<LastroStatusColors>()!;
+    final flowColor = isInflow ? flowColors.inflow : flowColors.outflow;
     final direction = context.directionLabel(t.direction);
     final time = context.dates.time(t.occurredAt, context.tz);
     final amount = context.money.format(t.amount);
@@ -47,7 +51,9 @@ class TransactionTile extends StatelessWidget {
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
+                    color: flowColor.withValues(
+                      alpha: LastroStatusColors.iconTintAlpha,
+                    ),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: SizedBox.square(
@@ -55,7 +61,7 @@ class TransactionTile extends StatelessWidget {
                     child: Icon(
                       isInflow ? Icons.arrow_downward : Icons.arrow_upward,
                       size: 20,
-                      color: theme.colorScheme.onSecondaryContainer,
+                      color: flowColor,
                     ),
                   ),
                 ),
