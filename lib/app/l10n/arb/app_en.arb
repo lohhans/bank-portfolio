@@ -151,5 +151,8 @@
   "positionValue": "Current value",
   "positionClosed": "You sold the whole position.",
   "skippedSellsNote": "{count, plural, =1{1 sale was ignored for being larger than the position at the time.} other{{count} sales were ignored for being larger than the position at the time.}}",
-  "tradesTitle": "Trades"
+  "tradesTitle": "Trades",
+  "rateLimitSemantics": "Prices limited by CoinGecko. The app will retry shortly.",
+  "rateLimitStill": "Prices still limited by CoinGecko.",
+  "retryNow": "Retry now"
 }

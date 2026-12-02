@@ -356,5 +356,8 @@
       }
     }
   },
-  "tradesTitle": "Operações"
+  "tradesTitle": "Operações",
+  "rateLimitSemantics": "Cotações limitadas pela CoinGecko. O app tenta de novo em instantes.",
+  "rateLimitStill": "Cotações ainda limitadas pela CoinGecko.",
+  "retryNow": "Tentar agora"
 }

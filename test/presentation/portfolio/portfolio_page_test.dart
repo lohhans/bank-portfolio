@@ -212,6 +212,31 @@ void main() {
     expect(find.textContaining('+0,50%'), findsOneWidget);
   });
 
+  testWidgets('without any quote the header shows no fake zero result', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      ready(
+        InvestmentPortfolio(
+          open: [
+            CoinPosition(
+              coinId: 'bitcoin',
+              quantity: Decimal.one,
+              cost: const Money.cents(100000),
+              realized: Money.zero,
+              skippedSells: 0,
+            ),
+          ],
+        ),
+      ),
+    );
+    // Só o realizado em vendas, que é um valor real (nenhuma venda).
+    expect(find.text(brl(r'R$_0,00')), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_upward), findsNothing);
+    expect(find.text('—'), findsNWidgets(2));
+  });
+
   testWidgets('empty state explains where coins come from', (tester) async {
     await pumpPage(tester, const PortfolioState(status: ViewStatus.ready));
     expect(find.textContaining('compras de cripto'), findsOneWidget);

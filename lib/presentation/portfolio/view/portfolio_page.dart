@@ -129,9 +129,14 @@ class _Header extends StatelessWidget {
     final quotedAt = portfolio.oldestQuoteAtUtc;
     final unrealized = portfolio.unrealized;
     final percent = portfolio.unrealizedPercent;
+    // Sem nenhuma cotação, valor e resultado são desconhecidos: "R$ 0,00"
+    // com seta para cima pareceria um resultado real.
+    final unknown = portfolio.open.every((p) => p.value == null);
     final up = !unrealized.isNegative;
     final resultText = hidden
         ? context.money.masked
+        : unknown
+        ? '—'
         : [
             context.money.format(unrealized, signed: true),
             if (percent != null)
@@ -167,11 +172,21 @@ class _Header extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            AmountText(
-              portfolio.value,
-              hidden: hidden,
-              style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
+            if (unknown && !hidden)
+              Text(
+                '—',
+                style: text.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            else
+              AmountText(
+                portfolio.value,
+                hidden: hidden,
+                style: text.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             line(
               l10n.portfolioCost,
               AmountText(portfolio.cost, hidden: hidden),
@@ -184,7 +199,7 @@ class _Header extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (!hidden)
+                    if (!hidden && !unknown)
                       Icon(
                         up ? Icons.arrow_upward : Icons.arrow_downward,
                         size: 16,

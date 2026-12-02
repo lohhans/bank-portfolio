@@ -203,6 +203,33 @@ void main() {
     expect(find.text(brl(r'R$_354.610,12')), findsOneWidget);
   });
 
+  testWidgets('failed new range does not pass the old line off as it', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      CoinDetailState(
+        status: ViewStatus.ready,
+        detail: CoinDetail(
+          coinId: 'bitcoin',
+          position: position(),
+          quote: quote,
+          trades: [trade],
+        ),
+        range: CryptoRange.year,
+        historyStatus: ViewStatus.failure,
+        history: monthHistory,
+        historyFailure: const OfflineFailure(),
+      ),
+    );
+    final chart = find.byKey(AppKeys.priceChart);
+    expect(
+      find.descendant(of: chart, matching: find.text('Tentar de novo')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp('últimos 30 dias')), findsNothing);
+  });
+
   testWidgets('market stats are compact', (tester) async {
     await pumpPage(tester, ready());
     await scrollTo(tester, find.text(brl(r'R$_7_tri')));

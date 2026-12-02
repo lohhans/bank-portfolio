@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:lastro/core/failure.dart';
+import 'package:lastro/domain/crypto_range.dart';
 import 'package:lastro/domain/entities/price_history.dart';
 import 'package:lastro/domain/money.dart';
 import 'package:lastro/presentation/coin_detail/view/range_selector.dart';
@@ -14,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// erro fica restrito a esta área, com nova tentativa.
 class PriceChart extends StatelessWidget {
   const new({
+    required this.range,
     required this.status,
     required this.history,
     required this.failure,
@@ -21,6 +23,9 @@ class PriceChart extends StatelessWidget {
     super.key,
   });
 
+  /// Período selecionado; o histórico exibido pode ser de outro durante a
+  /// troca.
+  final CryptoRange range;
   final ViewStatus status;
   final PriceHistory? history;
   final Failure? failure;
@@ -32,7 +37,9 @@ class PriceChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = history;
     final Widget body;
-    if (status == ViewStatus.failure && h == null) {
+    // Falha no período selecionado: nunca mostrar a linha de outro período
+    // como se fosse a dele.
+    if (status == ViewStatus.failure && h?.range != range) {
       body = Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -146,6 +146,7 @@ class _Content extends StatelessWidget {
           const SizedBox(height: 12),
           padded(
             PriceChart(
+              range: state.range,
               status: state.historyStatus,
               history: state.history,
               failure: state.historyFailure,
