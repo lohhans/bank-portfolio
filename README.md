@@ -12,6 +12,7 @@ O extrato vem de um backend bancário simulado embutido no app. Toda a pilha de 
 - [Execução](#execução)
 - [Testes](#testes)
 - [APK de release](#apk-de-release)
+- [Ícone do app](#ícone-do-app)
 - [CI](#ci)
 - [Arquitetura](#arquitetura)
 - [Decisões técnicas](#decisões-técnicas)
@@ -159,6 +160,21 @@ Sem keystore própria, o APK de release é assinado com a chave de debug. Isso b
    ```
 
 O APK fica em `build/app/outputs/flutter-apk/app-prod-release.apk`. Os símbolos em `build/symbols` servem para ler stack traces ofuscados (e podem ser enviados ao Sentry).
+
+## Ícone do app
+
+O ícone são três barras empilhadas, como lingotes: a base dourada é o lastro, a do meio branca e o topo verde, a mesma cor das entradas. As imagens-fonte ficam em `assets/icons/` e cada flavor tem a sua configuração do [icons_launcher](https://pub.dev/packages/icons_launcher):
+
+| Flavor | Configuração | Fundo |
+|---|---|---|
+| prod | `icons_launcher-prod.yaml` | Navy `#0B2545` |
+| dev | `icons_launcher-dev.yaml` | Âmbar escuro `#4A3410`, para distinguir do prod quando os dois estão instalados |
+
+Os dois geram o ícone adaptativo (fundo por cor, símbolo `foreground.png` dentro da área segura e o monocromático do Android 13 para ícones temáticos), o ícone legado e a imagem de 512 px da Play Store, em `android/app/src/<flavor>/`. Para regerar depois de mudar as imagens:
+
+```bash
+dart run icons_launcher:create --flavors dev,prod
+```
 
 ## CI
 
