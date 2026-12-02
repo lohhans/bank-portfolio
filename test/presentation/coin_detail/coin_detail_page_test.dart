@@ -12,6 +12,7 @@ import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/domain/crypto_range.dart';
 import 'package:lastro/domain/entities/coin_detail.dart';
 import 'package:lastro/domain/entities/coin_position.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/price_history.dart';
 import 'package:lastro/domain/entities/quote.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
@@ -123,7 +124,7 @@ void main() {
     when(() => sync.state).thenReturn(const SyncStatus());
     when(() => vm.refresh()).thenAnswer((_) async {});
     when(() => vm.retryHistory()).thenAnswer((_) async {});
-    when(() => vm.retry()).thenAnswer((_) async {});
+    when(() => vm.retry()).thenAnswer((_) async => null);
   });
 
   List<BlocProvider> blocs() => [
@@ -228,6 +229,28 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel(RegExp('últimos 30 dias')), findsNothing);
+  });
+
+  testWidgets('quote failure banner shows on the coin detail', (tester) async {
+    await pumpPage(
+      tester,
+      CoinDetailState(
+        status: ViewStatus.ready,
+        detail: CoinDetail(
+          coinId: 'bitcoin',
+          position: position(),
+          quote: quote,
+          trades: [trade],
+        ),
+        historyStatus: ViewStatus.ready,
+        history: monthHistory,
+        quoteFailure: FailureEvent(const OfflineFailure(), DateTime.utc(2026)),
+      ),
+    );
+    expect(
+      find.textContaining('Cotações não atualizadas: sem conexão'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('market stats are compact', (tester) async {

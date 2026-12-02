@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lastro/core/failure.dart';
+import 'package:lastro/core/result.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/services/biometric_authenticator.dart';
 import 'package:lastro/domain/use_cases/reveal_balance.dart';
@@ -32,6 +33,15 @@ void main() {
       clock: clock,
       networkStatus: network = FakeNetworkStatus(),
     );
+
+    test('retry returns the failure, or null when the sync works', () async {
+      final vm = build();
+      sync.result = const Err(OfflineFailure());
+      expect(await vm.retry(), const OfflineFailure());
+      sync.result = const Ok(SyncReport(upserted: 0, discarded: 0));
+      expect(await vm.retry(), isNull);
+      await vm.close();
+    });
 
     test(
       'losing and regaining the network re-syncs to update the banner',

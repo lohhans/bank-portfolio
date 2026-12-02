@@ -359,5 +359,39 @@
   "tradesTitle": "Operações",
   "rateLimitSemantics": "Cotações limitadas pela CoinGecko. O app tenta de novo em instantes.",
   "rateLimitStill": "Cotações ainda limitadas pela CoinGecko.",
-  "retryNow": "Tentar agora"
+  "retryNow": "Tentar agora",
+  "retryFailed": "Não foi possível atualizar: {reason}.",
+  "@retryFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "quotesFailedBanner": "Cotações não atualizadas: {reason}. Mostrando dados de {time}.",
+  "@quotesFailedBanner": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "quotesFailedBannerNever": "Cotações não atualizadas: {reason}.",
+  "@quotesFailedBannerNever": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonOffline": "sem conexão com a internet",
+  "reasonTimeout": "o servidor demorou demais para responder",
+  "reasonRateLimited": "limite de requisições atingido",
+  "reasonServer": "o serviço está indisponível",
+  "reasonParsing": "a resposta veio em formato inesperado",
+  "reasonPinning": "a conexão não é confiável",
+  "reasonGeneric": "erro inesperado"
 }

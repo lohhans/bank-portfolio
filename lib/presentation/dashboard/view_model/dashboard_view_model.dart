@@ -1,14 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lastro/core/failure.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/period.dart';
 import 'package:lastro/domain/use_cases/refresh_quotes.dart';
 import 'package:lastro/domain/use_cases/sync_ledger.dart';
 import 'package:lastro/domain/use_cases/watch_crypto_portfolio.dart';
 import 'package:lastro/domain/use_cases/watch_dashboard_summary.dart';
+import 'package:lastro/domain/use_cases/watch_quote_failure.dart';
 import 'package:lastro/domain/use_cases/watch_sync_status.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_state.dart';
 import 'package:lastro/presentation/shared/view_status.dart';
@@ -22,6 +25,7 @@ class DashboardViewModel extends Cubit<DashboardState> {
     required WatchSyncStatus watchSyncStatus,
     required SyncLedger syncLedger,
     required this._refreshQuotes,
+    required this._watchQuoteFailure,
   }) : _watchSync = watchSyncStatus,
        _sync = syncLedger,
        super(const DashboardState());
@@ -31,6 +35,8 @@ class DashboardViewModel extends Cubit<DashboardState> {
   final WatchSyncStatus _watchSync;
   final SyncLedger _sync;
   final RefreshQuotes _refreshQuotes;
+  final WatchQuoteFailure _watchQuoteFailure;
+  FailureEvent? _quoteFailure;
 
   final _subscriptions = <StreamSubscription<Object?>>[];
   StreamSubscription<DashboardSummary>? _summarySub;
@@ -55,6 +61,12 @@ class DashboardViewModel extends Cubit<DashboardState> {
       ..add(
         _watchSync().listen((s) {
           _syncStatus = s;
+          _publish();
+        }),
+      )
+      ..add(
+        _watchQuoteFailure().listen((e) {
+          _quoteFailure = e;
           _publish();
         }),
       );
@@ -89,6 +101,10 @@ class DashboardViewModel extends Cubit<DashboardState> {
     await _sync();
   }
 
+  /// "Tentar de novo" do card de cripto; devolve a falha, se houver.
+  Future<Failure?> retryQuotes() async =>
+      (await _refreshQuotes(force: true)).failureOrNull;
+
   void _subscribeSummary() {
     unawaited(_summarySub?.cancel());
     _summarySub = _watchSummary(_period).listen((s) {
@@ -113,6 +129,7 @@ class DashboardViewModel extends Cubit<DashboardState> {
         portfolio: _portfolio,
         failure: hasData ? null : failure,
         isRefreshing: _refreshing,
+        quoteFailure: _quoteFailure,
       ),
     );
   }

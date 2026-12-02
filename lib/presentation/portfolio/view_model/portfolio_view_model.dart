@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lastro/core/failure.dart';
 import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/investment_portfolio.dart';
@@ -54,10 +55,9 @@ class PortfolioViewModel extends Cubit<PortfolioState> {
     await _refreshQuotes(force: true);
   }
 
-  /// "Tentar de novo" e fim da espera do 429.
-  Future<void> retry() async {
-    await _refreshQuotes(force: true);
-  }
+  /// "Tentar de novo" e fim da espera do 429; devolve a falha, se houver.
+  Future<Failure?> retry() async =>
+      (await _refreshQuotes(force: true)).failureOrNull;
 
   void _publish() {
     if (isClosed) return;
@@ -74,6 +74,7 @@ class PortfolioViewModel extends Cubit<PortfolioState> {
         portfolio: portfolio ?? InvestmentPortfolio.empty,
         rateLimitedUntil: _cooldown.untilFrom(_lastFailure),
         failure: status == ViewStatus.failure ? failure : null,
+        quoteFailure: _lastFailure,
       ),
     );
   }

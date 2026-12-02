@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lastro/core/failure.dart';
 import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/services/network_status.dart';
@@ -41,9 +42,8 @@ class SyncStatusViewModel extends Cubit<SyncStatus> {
     if (state.needsSync(_clock.nowUtc())) await _sync();
   }
 
-  Future<void> retry() async {
-    await _sync();
-  }
+  /// Nova tentativa pedida pelo usuário; devolve a falha, se houver.
+  Future<Failure?> retry() async => (await _sync()).failureOrNull;
 
   @override
   Future<void> close() async {

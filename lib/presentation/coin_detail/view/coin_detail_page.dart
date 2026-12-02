@@ -19,6 +19,7 @@ import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/view_status.dart';
 import 'package:lastro/presentation/shared/widgets/empty_view.dart';
 import 'package:lastro/presentation/shared/widgets/error_view.dart';
+import 'package:lastro/presentation/shared/widgets/quote_failure_banner.dart';
 import 'package:lastro/presentation/shared/widgets/rate_limit_banner.dart';
 import 'package:lastro/presentation/shared/widgets/skeleton_list.dart';
 import 'package:lastro/presentation/shared/widgets/sync_banner.dart';
@@ -49,6 +50,16 @@ class CoinDetailPage extends StatelessWidget {
             builder: (context, sync) => SyncBanner(
               status: sync,
               onRetry: context.read<SyncStatusViewModel>().retry,
+            ),
+          ),
+          BlocBuilder<CoinDetailViewModel, CoinDetailState>(
+            buildWhen: (a, b) =>
+                a.quoteFailure != b.quoteFailure ||
+                a.detail?.quote?.quotedAtUtc != b.detail?.quote?.quotedAtUtc,
+            builder: (context, state) => QuoteFailureBanner(
+              event: state.quoteFailure,
+              quotedAtUtc: state.detail?.quote?.quotedAtUtc,
+              onRetry: vm.retry,
             ),
           ),
           BlocBuilder<CoinDetailViewModel, CoinDetailState>(

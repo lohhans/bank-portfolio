@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:lastro/core/failure.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/period.dart';
 import 'package:lastro/presentation/shared/view_status.dart';
 
@@ -13,6 +14,7 @@ class DashboardState extends Equatable {
     this.portfolio = CryptoPortfolio.empty,
     this.failure,
     this.isRefreshing = false,
+    this.quoteFailure,
   });
 
   final ViewStatus status;
@@ -24,6 +26,9 @@ class DashboardState extends Equatable {
   final Failure? failure;
   final bool isRefreshing;
 
+  /// Falha da última atualização das cotações (mostrada no card de cripto).
+  final FailureEvent? quoteFailure;
+
   @override
   List<Object?> get props => [
     status,
@@ -32,5 +37,6 @@ class DashboardState extends Equatable {
     portfolio,
     failure,
     isRefreshing,
+    quoteFailure,
   ];
 }

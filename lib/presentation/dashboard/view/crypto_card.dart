@@ -1,19 +1,33 @@
 import 'package:go_router/go_router.dart';
 import 'package:lastro/app/router.dart';
+import 'package:lastro/core/failure.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/presentation/shared/app_keys.dart';
 import 'package:lastro/presentation/shared/coin_symbols.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
+import 'package:lastro/presentation/shared/failure_feedback.dart';
 import 'package:lastro/presentation/shared/widgets/amount_text.dart';
+import 'package:lastro/presentation/shared/widgets/quote_failure_banner.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Resumo da carteira cripto, separada do saldo disponível. Tocar abre a
 /// Carteira.
 class CryptoCard extends StatelessWidget {
-  const new({required this.portfolio, required this.hidden, super.key});
+  const new({
+    required this.portfolio,
+    required this.hidden,
+    required this.onRetryQuotes,
+    this.quoteFailure,
+    super.key,
+  });
 
   final CryptoPortfolio portfolio;
   final bool hidden;
+
+  /// Falha da última atualização das cotações (inclusive 429).
+  final FailureEvent? quoteFailure;
+  final Future<Failure?> Function() onRetryQuotes;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +96,36 @@ class CryptoCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(l10n.cryptoPartial, style: text.bodySmall),
+                ),
+              if (quoteFailure case final event?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.sync_problem,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          QuoteFailureBanner.message(
+                            context,
+                            event.failure,
+                            quotedAt,
+                          ),
+                          style: text.bodySmall,
+                        ),
+                      ),
+                      TextButton(
+                        key: AppKeys.retryQuotes,
+                        onPressed: () =>
+                            retryWithFeedback(context, onRetryQuotes),
+                        child: Text(l10n.retry),
+                      ),
+                    ],
+                  ),
                 ),
               Align(
                 alignment: Alignment.centerRight,

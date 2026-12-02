@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:lastro/core/failure.dart';
 import 'package:lastro/domain/crypto_range.dart';
 import 'package:lastro/domain/entities/coin_detail.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/price_history.dart';
 import 'package:lastro/presentation/shared/view_status.dart';
 
@@ -15,6 +16,7 @@ class CoinDetailState extends Equatable {
     this.history,
     this.historyFailure,
     this.rateLimitedUntil,
+    this.quoteFailure,
   });
 
   final ViewStatus status;
@@ -36,6 +38,9 @@ class CoinDetailState extends Equatable {
   /// Fim da espera depois de um 429 da CoinGecko; `null` sem limite.
   final DateTime? rateLimitedUntil;
 
+  /// Falha da última atualização das cotações (dados em cache na tela).
+  final FailureEvent? quoteFailure;
+
   @override
   List<Object?> get props => [
     status,
@@ -46,5 +51,6 @@ class CoinDetailState extends Equatable {
     history,
     historyFailure,
     rateLimitedUntil,
+    quoteFailure,
   ];
 }
