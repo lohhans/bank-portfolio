@@ -4,6 +4,9 @@ Aplicativo Flutter de extrato e gestão financeira: saldo, entradas e saídas po
 
 O extrato vem de um backend bancário simulado embutido no app. Toda a pilha de rede é a mesma de um servidor real: cliente HTTP, retentativa, parsing e sincronização. As cotações, os dados de mercado e o histórico de preço vêm da API pública da CoinGecko. As justificativas estão em [docs/adr/0005-mapeamento-coingecko.md](docs/adr/0005-mapeamento-coingecko.md) e [docs/adr/0008-cotacoes-de-mercado-e-historico.md](docs/adr/0008-cotacoes-de-mercado-e-historico.md).
 
+|<img width="1080" height="2400" alt="Screenshot_1796225292" src="https://github.com/user-attachments/assets/876b5104-db1b-42f8-b65b-36a06da75e5b" />|<img width="1080" height="2400" alt="Screenshot_1796225308" src="https://github.com/user-attachments/assets/445e78f1-3e9b-4b1a-bc77-e589eb0094d1" />|<img width="1080" height="2400" alt="Screenshot_1796225298" src="https://github.com/user-attachments/assets/ba12b72d-5795-4f71-8874-4891d5064126" />|<img width="1080" height="2400" alt="Screenshot_1796225318" src="https://github.com/user-attachments/assets/652d06e9-bd19-49a9-a805-971477631bc5" />|
+|---|---|---|---|
+
 ## Sumário
 
 - [Telas](#telas)
