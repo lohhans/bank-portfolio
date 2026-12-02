@@ -194,7 +194,7 @@
   "languageSystem": "Do sistema",
   "languagePt": "Português",
   "languageEn": "English",
-  "chaosSection": "Simulação de rede (somente dev)",
+  "chaosSection": "Backend bancário (somente dev)",
   "chaosSlow": "Latência alta (1,5 a 3 s)",
   "chaosErrors": "Falhas 503 (30%)",
   "chaos429": "Forçar limite de requisições (429)",
@@ -264,5 +264,6 @@
   },
   "balanceFiltersTitle": "Período e filtros",
   "balanceFiltersNote": "O saldo usa todo o histórico sincronizado. O período escolhido no painel e os filtros do extrato mudam só os totais, o gráfico e a lista, nunca o saldo.",
-  "balanceSourceNote": "Calculado no aparelho a partir do extrato salvo, que é atualizado a cada sincronização."
+  "balanceSourceNote": "Calculado no aparelho a partir do extrato salvo, que é atualizado a cada sincronização.",
+  "chaosCoinGeckoSection": "CoinGecko (somente dev)"
 }

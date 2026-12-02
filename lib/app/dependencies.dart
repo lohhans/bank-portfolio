@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lastro/app/config/app_config.dart';
@@ -9,6 +10,7 @@ import 'package:lastro/data/device/connectivity_network_status.dart';
 import 'package:lastro/data/device/local_auth_biometric_authenticator.dart';
 import 'package:lastro/data/local/database_key_store.dart';
 import 'package:lastro/data/local/database_opener.dart';
+import 'package:lastro/data/network/chaos_adapter.dart';
 import 'package:lastro/data/network/coingecko_key_interceptor.dart';
 import 'package:lastro/data/network/dio_factory.dart';
 import 'package:lastro/data/network/pinning.dart';
@@ -63,6 +65,7 @@ class AppDependencies {
     required this.biometricAuthenticator,
     required this.networkStatus,
     this.chaosController,
+    this.coinGeckoChaosController,
   });
 
   static const anchorKey = 'fake_backend_anchor_ms';
@@ -107,11 +110,20 @@ class AppDependencies {
       logger: logger,
       logRequests: isDev,
     );
+    // No dev, a CoinGecko tem simulação de rede própria, separada da do
+    // backend bancário.
+    final coinGeckoChaos = isDev ? ChaosController(const ChaosConfig()) : null;
+    final realCoinGeckoAdapter =
+        coinGeckoAdapter ??
+        (config.pinningEnabled ? await _pinnedAdapter() : null);
     final coinGeckoDio = createDio(
       baseUrl: AppConfig.coinGeckoBaseUrl,
-      adapter:
-          coinGeckoAdapter ??
-          (config.pinningEnabled ? await _pinnedAdapter() : null),
+      adapter: coinGeckoChaos == null
+          ? realCoinGeckoAdapter
+          : ChaosHttpAdapter(
+              inner: realCoinGeckoAdapter ?? IOHttpClientAdapter(),
+              chaos: coinGeckoChaos,
+            ),
       logger: logger,
       logRequests: isDev,
       extra: [CoinGeckoKeyInterceptor(config.coinGeckoApiKey)],
@@ -153,6 +165,7 @@ class AppDependencies {
       ),
       networkStatus: networkStatus,
       chaosController: isDev ? chaos : null,
+      coinGeckoChaosController: coinGeckoChaos,
     );
   }
 
@@ -181,8 +194,11 @@ class AppDependencies {
   final BiometricAuthenticator biometricAuthenticator;
   final NetworkStatus networkStatus;
 
-  /// Só existe no flavor dev.
+  /// Simulação do backend bancário. Só existe no flavor dev.
   final ChaosController? chaosController;
+
+  /// Simulação da CoinGecko. Só existe no flavor dev.
+  final ChaosController? coinGeckoChaosController;
 
   late final watchDashboardSummary = WatchDashboardSummary(
     ledger: ledgerRepository,
