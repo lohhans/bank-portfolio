@@ -265,5 +265,47 @@
   "balanceFiltersTitle": "Período e filtros",
   "balanceFiltersNote": "O saldo usa todo o histórico sincronizado. O período escolhido no painel e os filtros do extrato mudam só os totais, o gráfico e a lista, nunca o saldo.",
   "balanceSourceNote": "Calculado no aparelho a partir do extrato salvo, que é atualizado a cada sincronização.",
-  "chaosCoinGeckoSection": "CoinGecko (somente dev)"
+  "chaosCoinGeckoSection": "CoinGecko (somente dev)",
+  "portfolioTitle": "Carteira cripto",
+  "portfolioValue": "Valor atual",
+  "portfolioCost": "Investido (custo)",
+  "portfolioUnrealized": "Resultado",
+  "portfolioRealized": "Realizado em vendas",
+  "portfolioAllocation": "Distribuição",
+  "portfolioCoins": "Moedas",
+  "portfolioClosed": "Encerradas",
+  "portfolioEmpty": "Suas compras de cripto aparecem aqui.",
+  "openPortfolio": "Ver carteira",
+  "change24hUp": "alta de {percent} em 24 horas",
+  "@change24hUp": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "change24hDown": "queda de {percent} em 24 horas",
+  "@change24hDown": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "change24hLabel": "{percent} 24h",
+  "@change24hLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rateLimitBanner": "{seconds, plural, =1{Cotações limitadas pela CoinGecko. Nova tentativa em 1 s.} other{Cotações limitadas pela CoinGecko. Nova tentativa em {seconds} s.}}",
+  "@rateLimitBanner": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

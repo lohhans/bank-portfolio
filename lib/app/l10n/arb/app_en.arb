@@ -111,5 +111,19 @@
   "balanceFiltersTitle": "Period and filters",
   "balanceFiltersNote": "The balance uses the whole synced history. The period picked on the dashboard and the statement filters only change the totals, the chart and the list, never the balance.",
   "balanceSourceNote": "Calculated on the device from the saved statement, which is refreshed on every sync.",
-  "chaosCoinGeckoSection": "CoinGecko (dev only)"
+  "chaosCoinGeckoSection": "CoinGecko (dev only)",
+  "portfolioTitle": "Crypto wallet",
+  "portfolioValue": "Current value",
+  "portfolioCost": "Invested (cost)",
+  "portfolioUnrealized": "Result",
+  "portfolioRealized": "Realized from sales",
+  "portfolioAllocation": "Allocation",
+  "portfolioCoins": "Coins",
+  "portfolioClosed": "Closed",
+  "portfolioEmpty": "Your crypto purchases show up here.",
+  "openPortfolio": "View wallet",
+  "change24hUp": "up {percent} in 24 hours",
+  "change24hDown": "down {percent} in 24 hours",
+  "change24hLabel": "{percent} 24h",
+  "rateLimitBanner": "{seconds, plural, =1{Prices limited by CoinGecko. Retrying in 1 s.} other{Prices limited by CoinGecko. Retrying in {seconds} s.}}"
 }
