@@ -19,3 +19,4 @@ O desafio pede MVVM com separação clara entre apresentação (View e ViewModel
 - O domínio tem a maior cobertura e os testes mais rápidos.
 - Trocar o backend simulado por um real afeta só `data` e a composição.
 - Há algum código de ligação (casos de uso que só repassam chamadas), aceito em troca de uma fronteira explícita.
+- As fronteiras são verificadas por um teste (`test/architecture/layer_boundaries_test.dart`), que falha se uma camada importar o que não pode. A apresentação tem duas exceções documentadas no teste: o tema e as traduções geradas, que ficam em `app/`.
