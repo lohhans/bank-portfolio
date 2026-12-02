@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lastro/app/config/app_config.dart';
-import 'package:lastro/data/remote/fake_backend/chaos.dart';
+import 'package:lastro/core/simulation/chaos.dart';
 import 'package:lastro/data/remote/fake_backend/fake_bank_backend.dart';
 import 'package:lastro/data/remote/fake_backend/ledger_seed.dart';
 

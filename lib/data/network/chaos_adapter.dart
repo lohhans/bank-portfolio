@@ -4,7 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:lastro/data/remote/fake_backend/chaos.dart';
+import 'package:lastro/core/simulation/chaos.dart';
 
 /// Envolve um adapter real e aplica as condições adversas do
 /// [ChaosController] antes da chamada (somente no flavor dev): latência,

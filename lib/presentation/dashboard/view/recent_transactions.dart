@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
-import 'package:lastro/app/router.dart';
 import 'package:lastro/domain/entities/transaction.dart';
+import 'package:lastro/presentation/shared/app_routes.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/widgets/empty_view.dart';
 import 'package:lastro/presentation/shared/widgets/transaction_tile.dart';

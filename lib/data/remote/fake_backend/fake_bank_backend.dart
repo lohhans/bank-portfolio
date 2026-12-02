@@ -4,8 +4,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:lastro/core/simulation/chaos.dart';
 import 'package:lastro/core/time/clock.dart';
-import 'package:lastro/data/remote/fake_backend/chaos.dart';
 import 'package:lastro/data/remote/fake_backend/ledger_seed.dart';
 
 /// Backend bancário simulado, embutido como adapter HTTP do dio.

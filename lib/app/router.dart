@@ -10,21 +10,12 @@ import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.da
 import 'package:lastro/presentation/portfolio/view/portfolio_page.dart';
 import 'package:lastro/presentation/portfolio/view_model/portfolio_view_model.dart';
 import 'package:lastro/presentation/settings/view/settings_page.dart';
+import 'package:lastro/presentation/shared/app_routes.dart';
 import 'package:lastro/presentation/shared/period_query_codec.dart';
 import 'package:lastro/presentation/statement/view/statement_page.dart';
 import 'package:lastro/presentation/statement/view_model/statement_view_model.dart';
 import 'package:lastro/presentation/transaction_detail/view/transaction_detail_page.dart';
 import 'package:lastro/presentation/transaction_detail/view_model/transaction_detail_view_model.dart';
-
-/// Nomes das rotas. A navegação usa sempre o nome, nunca o caminho.
-abstract final class AppRoutes {
-  static const dashboard = 'dashboard';
-  static const statement = 'statement';
-  static const transactionDetail = 'transaction-detail';
-  static const settings = 'settings';
-  static const portfolio = 'portfolio';
-  static const coinDetail = 'coin-detail';
-}
 
 /// O detalhe é rota filha do extrato: a página do extrato continua na pilha,
 /// então filtros e posição de rolagem sobrevivem à volta.

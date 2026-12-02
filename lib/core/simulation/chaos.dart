@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 
-/// Condições adversas simuladas pelo backend (painel de caos no flavor dev).
+/// Condições adversas de rede simuladas no flavor dev (painel de Ajustes):
+/// usadas pelo backend bancário simulado e pelo adapter da CoinGecko.
 class ChaosConfig extends Equatable {
   const new({
     this.minLatency = const Duration(milliseconds: 150),
