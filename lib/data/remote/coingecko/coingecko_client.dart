@@ -2,31 +2,38 @@ import 'package:dio/dio.dart';
 import 'package:lastro/data/network/parsing_exception.dart';
 import 'package:lastro/data/remote/coingecko/quote_dto.dart';
 
-/// Cliente mínimo da CoinGecko: uma chamada por atualização de cotações.
+/// Cliente da CoinGecko.
 class CoinGeckoClient {
   new(this._dio);
 
   final Dio _dio;
 
-  /// Moedas ausentes ou com preço inválido na resposta são omitidas.
-  Future<List<QuoteDto>> fetchSimplePrices(
+  /// Cotação e dados de mercado das moedas pedidas, numa chamada só.
+  /// Itens inválidos ou de moedas não pedidas são omitidos.
+  Future<List<MarketQuoteDto>> fetchMarkets(
     List<String> coinIds, {
     CancelToken? cancelToken,
   }) async {
     final response = await _dio.get<Object?>(
-      '/simple/price',
+      '/coins/markets',
       queryParameters: {
+        'vs_currency': 'brl',
         'ids': coinIds.join(','),
-        'vs_currencies': 'brl',
-        'include_24hr_change': 'true',
-        'include_last_updated_at': 'true',
+        'sparkline': 'true',
+        'price_change_percentage': '24h',
       },
       cancelToken: cancelToken,
     );
     final body = response.data;
-    if (body is! Map<String, Object?>) {
-      throw const ParsingException('cotações: objeto esperado');
+    if (body is! List<Object?>) {
+      throw const ParsingException('mercado: lista esperada');
     }
-    return [for (final id in coinIds) ?QuoteDto.tryParse(id, body[id])];
+    final requested = coinIds.toSet();
+    return [
+      for (final item in body)
+        if (MarketQuoteDto.tryParse(item) case final dto?
+            when requested.contains(dto.coinId))
+          dto,
+    ];
   }
 }

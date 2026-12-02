@@ -163,6 +163,61 @@ void main() {
     expect(await db.quotesDao.watchAll().first, hasLength(1));
   });
 
+  test(
+    'upgrading a v1 database keeps quotes and adds market columns',
+    () async {
+      final db = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) {
+            raw
+              ..execute(
+                'CREATE TABLE quotes (coin_id TEXT NOT NULL PRIMARY KEY, '
+                'price_brl TEXT NOT NULL, change24h TEXT NULL, '
+                'quoted_at_ms INTEGER NOT NULL)',
+              )
+              ..execute(
+                "INSERT INTO quotes VALUES ('bitcoin', '354610', '-1.5', 1000)",
+              )
+              ..execute('PRAGMA user_version = 1');
+          },
+        ),
+      );
+      addTearDown(db.close);
+      final rows = await db.quotesDao.byIds(['bitcoin']);
+      expect(rows.single.priceBrl, '354610');
+      expect(rows.single.symbol, isNull);
+      expect(rows.single.sparkline, isNull);
+      expect(await db.priceHistoryDao.get('bitcoin', 30), isNull);
+      expect(db.schemaVersion, 2);
+    },
+  );
+
+  test('price history upsert and watch by coin and days', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final watched = db.priceHistoryDao.watch('bitcoin', 7);
+    expect(await watched.first, isNull);
+    await db.priceHistoryDao.upsert(
+      PriceHistoriesCompanion.insert(
+        coinId: 'bitcoin',
+        days: 7,
+        points: '[[1,"2"]]',
+        fetchedAtMs: 5,
+      ),
+    );
+    await db.priceHistoryDao.upsert(
+      PriceHistoriesCompanion.insert(
+        coinId: 'bitcoin',
+        days: 7,
+        points: '[[1,"3"]]',
+        fetchedAtMs: 6,
+      ),
+    );
+    final row = await db.priceHistoryDao.get('bitcoin', 7);
+    expect(row!.points, '[[1,"3"]]');
+    expect(await db.priceHistoryDao.get('bitcoin', 30), isNull);
+  });
+
   group('DatabaseKeyStore', () {
     test('creates 64 hex chars once and reuses', () async {
       final storage = _MockStorage();

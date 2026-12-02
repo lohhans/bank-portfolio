@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:lastro/core/result.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/ledger.dart';
 import 'package:lastro/domain/entities/quote.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
@@ -13,6 +14,7 @@ import 'package:lastro/domain/services/biometric_authenticator.dart';
 import 'package:lastro/domain/services/network_status.dart';
 import 'package:lastro/domain/time/date_range.dart';
 import 'package:lastro/domain/transaction_filter.dart';
+import 'package:rxdart/rxdart.dart';
 
 class FetchCall {
   const new(this.filter, this.range, this.after, this.limit);
@@ -114,6 +116,13 @@ class FakeQuoteRepository implements QuoteRepository {
     forced.add(force);
     return result;
   }
+
+  final _failures = BehaviorSubject<FailureEvent?>.seeded(null);
+
+  void emitFailure(FailureEvent? event) => _failures.add(event);
+
+  @override
+  Stream<FailureEvent?> watchLastFailure() => _failures.stream;
 }
 
 class FakePreferencesRepository implements PreferencesRepository {
