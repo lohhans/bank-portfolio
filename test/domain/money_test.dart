@@ -41,4 +41,10 @@ void main() {
       const Money.cents(5),
     ]);
   });
+
+  test('asDecimalBrl is the exact value in reais', () {
+    expect(const Money.cents(123456).asDecimalBrl, Decimal.parse('1234.56'));
+    expect(const Money.cents(-5).asDecimalBrl, Decimal.parse('-0.05'));
+    expect(Money.zero.asDecimalBrl, Decimal.zero);
+  });
 }
