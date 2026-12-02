@@ -154,5 +154,15 @@
   "tradesTitle": "Trades",
   "rateLimitSemantics": "Prices limited by CoinGecko. The app will retry shortly.",
   "rateLimitStill": "Prices still limited by CoinGecko.",
-  "retryNow": "Retry now"
+  "retryNow": "Retry now",
+  "retryFailed": "Couldn't update: {reason}.",
+  "quotesFailedBanner": "Prices not updated: {reason}. Showing data from {time}.",
+  "quotesFailedBannerNever": "Prices not updated: {reason}.",
+  "reasonOffline": "no internet connection",
+  "reasonTimeout": "the server took too long to respond",
+  "reasonRateLimited": "request limit reached",
+  "reasonServer": "the service is unavailable",
+  "reasonParsing": "the response had an unexpected format",
+  "reasonPinning": "the connection isn't trusted",
+  "reasonGeneric": "unexpected error"
 }

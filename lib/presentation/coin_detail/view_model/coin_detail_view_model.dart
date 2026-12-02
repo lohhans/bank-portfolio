@@ -80,10 +80,10 @@ class CoinDetailViewModel extends Cubit<CoinDetailState> {
     ]);
   }
 
-  /// Fim da espera do 429.
-  Future<void> retry() async {
-    await _refreshQuotes(force: true);
-  }
+  /// Fim da espera do 429 e "Tentar de novo" do aviso de cotações;
+  /// devolve a falha, se houver.
+  Future<Failure?> retry() async =>
+      (await _refreshQuotes(force: true)).failureOrNull;
 
   /// "Tentar de novo" dentro do gráfico.
   Future<void> retryHistory() async {
@@ -137,6 +137,7 @@ class CoinDetailViewModel extends Cubit<CoinDetailState> {
         history: _history,
         historyFailure: _historyFailure,
         rateLimitedUntil: _cooldown.untilFrom(_quoteFailure),
+        quoteFailure: _quoteFailure,
       ),
     );
   }

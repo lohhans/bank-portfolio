@@ -31,6 +31,27 @@ void main() {
       }
     });
 
+    test('inflow and outflow icons meet 3:1 on their tinted background '
+        '(${theme.brightness.name})', () {
+      final status = theme.extension<LastroStatusColors>()!;
+      for (final c in [status.inflow, status.outflow]) {
+        final tint = Color.alphaBlend(
+          c.withValues(alpha: LastroStatusColors.iconTintAlpha),
+          theme.colorScheme.surface,
+        );
+        expect(contrast(c, tint), greaterThanOrEqualTo(3), reason: '$c');
+      }
+    });
+
+    test('outflow is a warm coral, distinct from inflow green '
+        '(${theme.brightness.name})', () {
+      final status = theme.extension<LastroStatusColors>()!;
+      final outflow = HSLColor.fromColor(status.outflow);
+      expect(outflow.hue, inInclusiveRange(0, 25));
+      expect(outflow.saturation, greaterThan(0.5));
+      expect(HSLColor.fromColor(status.inflow).hue, inInclusiveRange(140, 170));
+    });
+
     test('body text meets 4.5:1 on surface (${theme.brightness.name})', () {
       expect(
         contrast(theme.colorScheme.onSurface, theme.colorScheme.surface),

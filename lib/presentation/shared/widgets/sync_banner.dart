@@ -1,6 +1,7 @@
 import 'package:lastro/core/failure.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
+import 'package:lastro/presentation/shared/failure_feedback.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Aviso de dados possivelmente desatualizados (sem rede ou falha na
@@ -9,7 +10,9 @@ class SyncBanner extends StatelessWidget {
   const new({required this.status, required this.onRetry, super.key});
 
   final SyncStatus status;
-  final VoidCallback onRetry;
+
+  /// Nova tentativa; devolve a falha, se houver, para o snackbar.
+  final Future<Failure?> Function() onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,10 @@ class SyncBanner extends StatelessWidget {
                   style: TextStyle(color: scheme.onTertiaryContainer),
                 ),
               ),
-              TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+              TextButton(
+                onPressed: () => retryWithFeedback(context, onRetry),
+                child: Text(context.l10n.retry),
+              ),
             ],
           ),
         ),

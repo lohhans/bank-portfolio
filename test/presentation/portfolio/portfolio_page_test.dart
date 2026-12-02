@@ -7,8 +7,10 @@ import 'package:lastro/app/l10n/delegates.dart';
 import 'package:lastro/app/l10n/gen/app_localizations.dart';
 import 'package:lastro/app/router.dart';
 import 'package:lastro/app/theme/lastro_theme.dart';
+import 'package:lastro/core/failure.dart';
 import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/domain/entities/coin_position.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/investment_portfolio.dart';
 import 'package:lastro/domain/entities/quote.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
@@ -98,7 +100,7 @@ void main() {
     when(() => balance.state).thenReturn(const BalanceVisibilityState());
     when(() => sync.state).thenReturn(const SyncStatus());
     when(() => vm.refresh()).thenAnswer((_) async {});
-    when(() => vm.retry()).thenAnswer((_) async {});
+    when(() => vm.retry()).thenAnswer((_) async => null);
   });
 
   List<BlocProvider> blocs() => [
@@ -235,6 +237,27 @@ void main() {
     expect(find.text(brl(r'R$_0,00')), findsOneWidget);
     expect(find.byIcon(Icons.arrow_upward), findsNothing);
     expect(find.text('—'), findsNWidgets(2));
+  });
+
+  testWidgets('quote failure banner explains the reason over cached data', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      PortfolioState(
+        status: ViewStatus.ready,
+        portfolio: fixturePortfolio(),
+        quoteFailure: FailureEvent(const OfflineFailure(), quotedAt),
+      ),
+    );
+    expect(
+      find.text(
+        'Cotações não atualizadas: sem conexão com a internet. '
+        'Mostrando dados de 11:57.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(brl(r'R$_5.371,15')), findsOneWidget);
   });
 
   testWidgets('empty state explains where coins come from', (tester) async {

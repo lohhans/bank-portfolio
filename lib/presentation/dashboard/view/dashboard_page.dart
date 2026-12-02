@@ -105,7 +105,12 @@ class _DashboardContent extends StatelessWidget {
           ),
           if (state.portfolio.positions.isNotEmpty) ...[
             const SizedBox(height: 12),
-            CryptoCard(portfolio: state.portfolio, hidden: hidden),
+            CryptoCard(
+              portfolio: state.portfolio,
+              hidden: hidden,
+              quoteFailure: state.quoteFailure,
+              onRetryQuotes: vm.retryQuotes,
+            ),
           ],
           const SizedBox(height: 12),
           RecentTransactions(transactions: summary.recent, hidden: hidden),

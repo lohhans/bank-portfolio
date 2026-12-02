@@ -25,7 +25,7 @@ class LastroStatusColors extends ThemeExtension<LastroStatusColors> {
       TransactionStatus.reversed: Color(0xFF4B2E83),
     },
     inflow: LastroColors.inflow,
-    outflow: LastroColors.outflowLight,
+    outflow: LastroColors.outflowCoralLight,
   );
 
   static const dark = LastroStatusColors(
@@ -42,13 +42,16 @@ class LastroStatusColors extends ThemeExtension<LastroStatusColors> {
       TransactionStatus.reversed: Color(0xFFD7C8FF),
     },
     inflow: Color(0xFF4CC79B),
-    outflow: LastroColors.outflowDark,
+    outflow: LastroColors.outflowCoralDark,
   );
 
   final Map<TransactionStatus, Color> backgrounds;
   final Map<TransactionStatus, Color> foregrounds;
 
   /// Barras do gráfico.
+  /// Opacidade do fundo do ícone de entrada/saída sobre a superfície.
+  static const iconTintAlpha = 0.16;
+
   final Color inflow;
   final Color outflow;
 

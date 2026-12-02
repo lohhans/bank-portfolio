@@ -29,6 +29,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/builders.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/fixed_clock.dart';
+import '../../helpers/page_fixtures.dart';
 import '../../helpers/pump_app.dart';
 
 class MockStatementVm extends MockCubit<StatementState>
@@ -283,5 +284,25 @@ void main() {
     expect(offsetBefore, greaterThan(0));
     expect(ledger.fetchCalls.length, fetchesBefore);
     await realVm.close();
+  });
+
+  testWidgets('day header is a highlighted band with bold date and total', (
+    tester,
+  ) async {
+    final (widget, blocs) = fixturePage(FixturePage.statement);
+    await tester.pumpApp(widget, blocs: blocs);
+    final header = find.byKey(AppKeys.dayHeader).first;
+    expect(header, findsOneWidget);
+    final theme = Theme.of(tester.element(header));
+    final band = tester.widget<ColoredBox>(header);
+    expect(band.color, isNot(theme.scaffoldBackgroundColor));
+    expect(band.color, theme.colorScheme.surfaceContainerHigh);
+    final texts = tester.widgetList<Text>(
+      find.descendant(of: header, matching: find.byType(Text)),
+    );
+    expect(texts, hasLength(2));
+    for (final t in texts) {
+      expect(t.style?.fontWeight, FontWeight.w700);
+    }
   });
 }

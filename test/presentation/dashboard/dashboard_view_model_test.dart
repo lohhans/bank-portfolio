@@ -1,6 +1,8 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lastro/core/failure.dart';
+import 'package:lastro/core/result.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/ledger.dart';
 import 'package:lastro/domain/entities/quote.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
@@ -12,6 +14,7 @@ import 'package:lastro/domain/use_cases/refresh_quotes.dart';
 import 'package:lastro/domain/use_cases/sync_ledger.dart';
 import 'package:lastro/domain/use_cases/watch_crypto_portfolio.dart';
 import 'package:lastro/domain/use_cases/watch_dashboard_summary.dart';
+import 'package:lastro/domain/use_cases/watch_quote_failure.dart';
 import 'package:lastro/domain/use_cases/watch_sync_status.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_state.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
@@ -44,6 +47,7 @@ void main() {
     watchSyncStatus: WatchSyncStatus(sync),
     syncLedger: SyncLedger(sync),
     refreshQuotes: RefreshQuotes(ledger: ledger, quotes: quotes),
+    watchQuoteFailure: WatchQuoteFailure(quotes),
   );
 
   final btcBuy = buildTransaction(
@@ -60,6 +64,36 @@ void main() {
 
   Ledger withAccount([List<Transaction> txs = const []]) =>
       Ledger(account: buildAccount(openingCents: 100000), transactions: txs);
+
+  test('quote failure reaches the state; retryQuotes reports it', () async {
+    ledger.emit(Ledger(account: buildAccount()));
+    final vm = build()..start();
+    final event = FailureEvent(const OfflineFailure(), clock.nowUtc());
+    quotes.emitFailure(event);
+    await pumpEventQueue();
+    expect(vm.state.quoteFailure, event);
+    quotes.result = const Err(TimeoutFailure());
+    ledger.emit(
+      Ledger(
+        account: buildAccount(),
+        transactions: [
+          buildTransaction(
+            id: 'c',
+            direction: TransactionDirection.outflow,
+            method: TransactionMethod.cryptoBuy,
+            crypto: CryptoTrade(
+              coinId: 'bitcoin',
+              quantity: Decimal.one,
+              unitPriceBrl: Decimal.one,
+            ),
+          ),
+        ],
+      ),
+    );
+    expect(await vm.retryQuotes(), const TimeoutFailure());
+    expect(quotes.forced, contains(true));
+    await vm.close();
+  });
 
   test('loading then ready when the ledger has an account', () async {
     final vm = build()..start();

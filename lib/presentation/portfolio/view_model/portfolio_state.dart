@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:lastro/core/failure.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/investment_portfolio.dart';
 import 'package:lastro/presentation/shared/view_status.dart';
 
@@ -9,6 +10,7 @@ class PortfolioState extends Equatable {
     this.portfolio = InvestmentPortfolio.empty,
     this.rateLimitedUntil,
     this.failure,
+    this.quoteFailure,
   });
 
   final ViewStatus status;
@@ -20,6 +22,15 @@ class PortfolioState extends Equatable {
   /// Motivo da tela de erro (carteira vazia e atualização com falha).
   final Failure? failure;
 
+  /// Falha da última atualização das cotações (dados em cache na tela).
+  final FailureEvent? quoteFailure;
+
   @override
-  List<Object?> get props => [status, portfolio, rateLimitedUntil, failure];
+  List<Object?> get props => [
+    status,
+    portfolio,
+    rateLimitedUntil,
+    failure,
+    quoteFailure,
+  ];
 }

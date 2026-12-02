@@ -110,4 +110,18 @@ void main() {
     expect(quotes.forced, [false, true, true]);
     await vm.close();
   });
+
+  test('exposes the quote failure and retry returns it', () async {
+    ledger.emit(Ledger(account: buildAccount(), transactions: [btcBuy()]));
+    final vm = build()..start();
+    final event = FailureEvent(const OfflineFailure(), clock.nowUtc());
+    quotes.emitFailure(event);
+    await pumpEventQueue();
+    expect(vm.state.quoteFailure, event);
+    quotes.result = const Err(OfflineFailure());
+    expect(await vm.retry(), const OfflineFailure());
+    quotes.result = const Ok(null);
+    expect(await vm.retry(), isNull);
+    await vm.close();
+  });
 }

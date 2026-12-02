@@ -42,6 +42,7 @@ GoRouter buildRouter() => GoRouter(
             watchSyncStatus: deps.watchSyncStatus,
             syncLedger: deps.syncLedger,
             refreshQuotes: deps.refreshQuotes,
+            watchQuoteFailure: deps.watchQuoteFailure,
           )..start();
         },
         child: const DashboardPage(),

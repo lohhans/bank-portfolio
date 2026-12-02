@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lastro/app/theme/lastro_theme.dart';
 import 'package:lastro/core/failure.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/entities/transaction.dart';
@@ -51,6 +52,27 @@ void main() {
     expect(find.textContaining('Saída'), findsOneWidget);
     expect(find.text(brl(r'+R$_6.500,00')), findsOneWidget);
     expect(find.text(brl(r'~R$_120,00')), findsOneWidget);
+  });
+
+  testWidgets('inflow and outflow icons use their own colors', (tester) async {
+    Future<Icon> iconOf(TransactionDirection d) async {
+      await tester.pumpApp(
+        TransactionTile(
+          transaction: buildTransaction(direction: d),
+          onTap: () {},
+        ),
+      );
+      return tester.widget<Icon>(find.byType(Icon).first);
+    }
+
+    const colors = LastroStatusColors.light;
+    final inflow = await iconOf(TransactionDirection.inflow);
+    final outflow = await iconOf(TransactionDirection.outflow);
+    expect(inflow.icon, Icons.arrow_downward);
+    expect(inflow.color, colors.inflow);
+    expect(outflow.icon, Icons.arrow_upward);
+    expect(outflow.color, colors.outflow);
+    expect(colors.inflow, isNot(colors.outflow));
   });
 
   testWidgets('failed and reversed are struck through', (tester) async {
@@ -117,7 +139,7 @@ void main() {
     (tester) async {
       var retried = false;
       await tester.pumpApp(
-        SyncBanner(status: const SyncStatus(), onRetry: () {}),
+        SyncBanner(status: const SyncStatus(), onRetry: () async => null),
       );
       expect(find.byType(MaterialBanner), findsNothing);
       expect(find.textContaining('Sem conexão'), findsNothing);
@@ -128,7 +150,10 @@ void main() {
             lastSyncedAtUtc: DateTime.utc(2026, 11, 30, 17, 10),
             lastFailure: const OfflineFailure(),
           ),
-          onRetry: () => retried = true,
+          onRetry: () async {
+            retried = true;
+            return null;
+          },
         ),
       );
       expect(
@@ -141,7 +166,7 @@ void main() {
       await tester.pumpApp(
         SyncBanner(
           status: const SyncStatus(lastFailure: ServerFailure(500)),
-          onRetry: () {},
+          onRetry: () async => null,
         ),
       );
       expect(find.textContaining('Não foi possível atualizar'), findsOneWidget);

@@ -13,6 +13,7 @@ import 'package:lastro/presentation/shared/view_status.dart';
 import 'package:lastro/presentation/shared/widgets/amount_text.dart';
 import 'package:lastro/presentation/shared/widgets/empty_view.dart';
 import 'package:lastro/presentation/shared/widgets/error_view.dart';
+import 'package:lastro/presentation/shared/widgets/quote_failure_banner.dart';
 import 'package:lastro/presentation/shared/widgets/rate_limit_banner.dart';
 import 'package:lastro/presentation/shared/widgets/skeleton_list.dart';
 import 'package:lastro/presentation/shared/widgets/sync_banner.dart';
@@ -33,6 +34,16 @@ class PortfolioPage extends StatelessWidget {
             builder: (context, sync) => SyncBanner(
               status: sync,
               onRetry: context.read<SyncStatusViewModel>().retry,
+            ),
+          ),
+          BlocBuilder<PortfolioViewModel, PortfolioState>(
+            buildWhen: (a, b) =>
+                a.quoteFailure != b.quoteFailure ||
+                a.portfolio.oldestQuoteAtUtc != b.portfolio.oldestQuoteAtUtc,
+            builder: (context, state) => QuoteFailureBanner(
+              event: state.quoteFailure,
+              quotedAtUtc: state.portfolio.oldestQuoteAtUtc,
+              onRetry: vm.retry,
             ),
           ),
           BlocBuilder<PortfolioViewModel, PortfolioState>(

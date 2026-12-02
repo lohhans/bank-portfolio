@@ -11,6 +11,7 @@ import 'package:lastro/core/failure.dart';
 import 'package:lastro/core/time/clock.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
+import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/entities/transaction.dart';
 import 'package:lastro/domain/money.dart';
@@ -308,6 +309,35 @@ void main() {
     await tester.scrollUntilVisible(find.text('Investimentos cripto'), 200);
     expect(find.textContaining('cotação indisponível'), findsOneWidget);
     expect(find.textContaining('Algumas cotações'), findsOneWidget);
+  });
+
+  testWidgets('crypto card explains a failed quote update and retries', (
+    tester,
+  ) async {
+    when(() => vm.retryQuotes()).thenAnswer((_) async => null);
+    await pumpPage(
+      tester,
+      DashboardState(
+        status: ViewStatus.ready,
+        summary: summary(),
+        portfolio: fixtureDashboard().portfolio,
+        quoteFailure: FailureEvent(
+          const OfflineFailure(),
+          DateTime.utc(2026, 11, 30, 14, 50),
+        ),
+      ),
+    );
+    final notice = find.textContaining(
+      'Cotações não atualizadas: sem conexão com a internet.',
+    );
+    await tester.ensureVisible(notice);
+    await tester.pumpAndSettle();
+    expect(notice, findsOneWidget);
+    final retry = find.byKey(AppKeys.retryQuotes);
+    await tester.ensureVisible(retry);
+    await tester.pumpAndSettle();
+    await tester.tap(retry);
+    verify(() => vm.retryQuotes()).called(1);
   });
 
   testWidgets('offline with data shows banner and keeps content', (

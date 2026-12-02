@@ -18,6 +18,8 @@ abstract final class AppKeys {
   static const copyId = Key('copy-id');
   static const cryptoCard = Key('crypto-card');
   static const openPortfolio = Key('open-portfolio');
+  static const retryQuotes = Key('retry-quotes');
+  static const dayHeader = Key('day-header');
   static const portfolioList = Key('portfolio-list');
   static const coinDetailList = Key('coin-detail-list');
   static const priceChart = Key('price-chart');

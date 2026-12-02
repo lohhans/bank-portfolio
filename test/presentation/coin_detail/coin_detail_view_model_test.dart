@@ -164,4 +164,15 @@ void main() {
     expect(histories.refreshed.last, ('bitcoin', CryptoRange.month, true));
     await vm.close();
   });
+
+  test('exposes the quote failure and retry returns it', () async {
+    final vm = build()..start('bitcoin');
+    final event = FailureEvent(const OfflineFailure(), clock.nowUtc());
+    quotes.emitFailure(event);
+    await pumpEventQueue();
+    expect(vm.state.quoteFailure, event);
+    quotes.result = const Err(OfflineFailure());
+    expect(await vm.retry(), const OfflineFailure());
+    await vm.close();
+  });
 }
