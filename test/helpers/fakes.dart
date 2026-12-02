@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:lastro/core/result.dart';
+import 'package:lastro/domain/crypto_range.dart';
 import 'package:lastro/domain/entities/failure_event.dart';
 import 'package:lastro/domain/entities/ledger.dart';
+import 'package:lastro/domain/entities/price_history.dart';
 import 'package:lastro/domain/entities/quote.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/entities/transaction.dart';
 import 'package:lastro/domain/repositories/ledger_repository.dart';
 import 'package:lastro/domain/repositories/preferences_repository.dart';
+import 'package:lastro/domain/repositories/price_history_repository.dart';
 import 'package:lastro/domain/repositories/quote_repository.dart';
 import 'package:lastro/domain/repositories/sync_repository.dart';
 import 'package:lastro/domain/services/biometric_authenticator.dart';
@@ -177,4 +180,34 @@ class FakeNetworkStatus implements NetworkStatus {
 
   @override
   Stream<bool> get onChange => _changes.stream;
+}
+
+class FakePriceHistoryRepository implements PriceHistoryRepository {
+  final _histories = BehaviorSubject<PriceHistory?>.seeded(null);
+  final refreshed = <(String, CryptoRange, bool)>[];
+
+  /// Resultado de cada `refresh`, por período; padrão: sucesso.
+  final results = <CryptoRange, Result<void>>{};
+
+  /// Atraso opcional das respostas, para simular troca rápida de período.
+  final pending = <CryptoRange, Completer<void>>{};
+
+  void emit(PriceHistory? history) => _histories.add(history);
+
+  @override
+  Stream<PriceHistory?> watch(String coinId, CryptoRange range) =>
+      _histories.stream.map(
+        (h) => h != null && h.coinId == coinId && h.range == range ? h : null,
+      );
+
+  @override
+  Future<Result<void>> refresh(
+    String coinId,
+    CryptoRange range, {
+    bool force = false,
+  }) async {
+    refreshed.add((coinId, range, force));
+    await pending[range]?.future;
+    return results[range] ?? const Ok(null);
+  }
 }

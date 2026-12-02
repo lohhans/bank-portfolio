@@ -19,22 +19,29 @@ import 'package:lastro/data/remote/fake_backend/fake_bank_backend.dart';
 import 'package:lastro/data/remote/fake_backend/ledger_seed.dart';
 import 'package:lastro/data/repositories/ledger_repository_impl.dart';
 import 'package:lastro/data/repositories/preferences_repository_impl.dart';
+import 'package:lastro/data/repositories/price_history_repository_impl.dart';
 import 'package:lastro/data/repositories/quote_repository_impl.dart';
 import 'package:lastro/data/repositories/sync_repository_impl.dart';
 import 'package:lastro/domain/repositories/ledger_repository.dart';
 import 'package:lastro/domain/repositories/preferences_repository.dart';
+import 'package:lastro/domain/repositories/price_history_repository.dart';
 import 'package:lastro/domain/repositories/quote_repository.dart';
 import 'package:lastro/domain/repositories/sync_repository.dart';
 import 'package:lastro/domain/services/biometric_authenticator.dart';
 import 'package:lastro/domain/services/network_status.dart';
 import 'package:lastro/domain/time/time_zone_converter.dart';
 import 'package:lastro/domain/use_cases/fetch_statement_page.dart';
+import 'package:lastro/domain/use_cases/refresh_price_history.dart';
 import 'package:lastro/domain/use_cases/refresh_quotes.dart';
 import 'package:lastro/domain/use_cases/reveal_balance.dart';
 import 'package:lastro/domain/use_cases/sync_ledger.dart';
+import 'package:lastro/domain/use_cases/watch_coin_detail.dart';
 import 'package:lastro/domain/use_cases/watch_crypto_portfolio.dart';
 import 'package:lastro/domain/use_cases/watch_dashboard_summary.dart';
+import 'package:lastro/domain/use_cases/watch_investment_portfolio.dart';
+import 'package:lastro/domain/use_cases/watch_price_history.dart';
 import 'package:lastro/domain/use_cases/watch_quote.dart';
+import 'package:lastro/domain/use_cases/watch_quote_failure.dart';
 import 'package:lastro/domain/use_cases/watch_sync_status.dart';
 import 'package:lastro/domain/use_cases/watch_transaction.dart';
 import 'package:local_auth/local_auth.dart';
@@ -51,6 +58,7 @@ class AppDependencies {
     required this.ledgerRepository,
     required this.syncRepository,
     required this.quoteRepository,
+    required this.priceHistoryRepository,
     required this.preferencesRepository,
     required this.biometricAuthenticator,
     required this.networkStatus,
@@ -134,6 +142,11 @@ class AppDependencies {
         db: db,
         clock: clock,
       ),
+      priceHistoryRepository: PriceHistoryRepositoryImpl(
+        client: CoinGeckoClient(coinGeckoDio),
+        db: db,
+        clock: clock,
+      ),
       preferencesRepository: PreferencesRepositoryImpl(prefs),
       biometricAuthenticator: LocalAuthBiometricAuthenticator(
         LocalAuthentication(),
@@ -163,6 +176,7 @@ class AppDependencies {
   final LedgerRepository ledgerRepository;
   final SyncRepository syncRepository;
   final QuoteRepository quoteRepository;
+  final PriceHistoryRepository priceHistoryRepository;
   final PreferencesRepository preferencesRepository;
   final BiometricAuthenticator biometricAuthenticator;
   final NetworkStatus networkStatus;
@@ -192,6 +206,17 @@ class AppDependencies {
     quotes: quoteRepository,
   );
   late final watchQuote = WatchQuote(quoteRepository);
+  late final watchQuoteFailure = WatchQuoteFailure(quoteRepository);
+  late final watchInvestmentPortfolio = WatchInvestmentPortfolio(
+    ledger: ledgerRepository,
+    quotes: quoteRepository,
+  );
+  late final watchCoinDetail = WatchCoinDetail(
+    ledger: ledgerRepository,
+    quotes: quoteRepository,
+  );
+  late final watchPriceHistory = WatchPriceHistory(priceHistoryRepository);
+  late final refreshPriceHistory = RefreshPriceHistory(priceHistoryRepository);
   late final revealBalance = RevealBalance(
     authenticator: biometricAuthenticator,
     preferences: preferencesRepository,

@@ -24,6 +24,7 @@ class TestDependencies {
   final FakePreferencesRepository preferences;
   final FakeBiometricAuthenticator biometric;
   final FakeNetworkStatus network = FakeNetworkStatus();
+  final FakePriceHistoryRepository histories = FakePriceHistoryRepository();
 
   AppDependencies build({Flavor flavor = Flavor.dev}) => AppDependencies(
     config: AppConfig(flavor: flavor),
@@ -33,6 +34,7 @@ class TestDependencies {
     ledgerRepository: ledger,
     syncRepository: sync,
     quoteRepository: quotes,
+    priceHistoryRepository: histories,
     preferencesRepository: preferences,
     biometricAuthenticator: biometric,
     networkStatus: network,
