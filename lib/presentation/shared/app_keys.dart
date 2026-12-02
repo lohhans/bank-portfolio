@@ -19,5 +19,7 @@ abstract final class AppKeys {
   static const cryptoCard = Key('crypto-card');
   static const openPortfolio = Key('open-portfolio');
   static const portfolioList = Key('portfolio-list');
+  static const coinDetailList = Key('coin-detail-list');
+  static const priceChart = Key('price-chart');
   static Key coinRow(String coinId) => ValueKey('coin-row-$coinId');
 }

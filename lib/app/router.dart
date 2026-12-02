@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lastro/app/dependencies.dart';
+import 'package:lastro/presentation/coin_detail/view/coin_detail_page.dart';
+import 'package:lastro/presentation/coin_detail/view_model/coin_detail_view_model.dart';
 import 'package:lastro/presentation/dashboard/view/dashboard_page.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
 import 'package:lastro/presentation/portfolio/view/portfolio_page.dart';
@@ -60,6 +62,26 @@ GoRouter buildRouter() => GoRouter(
             },
             child: const PortfolioPage(),
           ),
+          routes: [
+            GoRoute(
+              path: ':coinId',
+              name: AppRoutes.coinDetail,
+              builder: (context, state) => BlocProvider(
+                create: (context) {
+                  final deps = context.read<AppDependencies>();
+                  return CoinDetailViewModel(
+                    watchCoinDetail: deps.watchCoinDetail,
+                    watchPriceHistory: deps.watchPriceHistory,
+                    refreshPriceHistory: deps.refreshPriceHistory,
+                    refreshQuotes: deps.refreshQuotes,
+                    watchQuoteFailure: deps.watchQuoteFailure,
+                    clock: deps.clock,
+                  )..start(state.pathParameters['coinId'] ?? '');
+                },
+                child: const CoinDetailPage(),
+              ),
+            ),
+          ],
         ),
         GoRoute(
           path: 'extrato',
