@@ -1,0 +1,14 @@
+# Ícone do flavor dev (gerado com: dart run icons_launcher:create --flavors dev,prod).
+# As imagens saem de assets/icons/; o símbolo fica na área segura do
+# ícone adaptativo (grade de 108, conteúdo dentro do círculo de 66).
+icons_launcher:
+  image_path: "assets/icons/icon_dev.png"
+  platforms:
+    android:
+      enable: true
+      image_path: "assets/icons/icon_dev.png"
+      adaptive_background_color: "#4A3410"
+      adaptive_foreground_image: "assets/icons/foreground.png"
+      adaptive_monochrome_image: "assets/icons/monochrome.png"
+    ios:
+      enable: false
