@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lastro/app/router.dart';
 import 'package:lastro/core/failure.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/domain/money.dart';
@@ -14,6 +13,7 @@ import 'package:lastro/presentation/coin_detail/view_model/coin_detail_state.dar
 import 'package:lastro/presentation/coin_detail/view_model/coin_detail_view_model.dart';
 import 'package:lastro/presentation/portfolio/view/change_label.dart';
 import 'package:lastro/presentation/shared/app_keys.dart';
+import 'package:lastro/presentation/shared/app_routes.dart';
 import 'package:lastro/presentation/shared/coin_symbols.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/view_status.dart';

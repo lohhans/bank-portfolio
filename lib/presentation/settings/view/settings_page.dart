@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lastro/data/remote/fake_backend/chaos.dart';
+import 'package:lastro/core/simulation/chaos.dart';
 import 'package:lastro/domain/repositories/preferences_repository.dart';
 import 'package:lastro/presentation/settings/view_model/settings_state.dart';
 import 'package:lastro/presentation/settings/view_model/settings_view_model.dart';

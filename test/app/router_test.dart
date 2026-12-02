@@ -3,6 +3,7 @@ import 'package:lastro/app/router.dart';
 import 'package:lastro/core/result.dart';
 import 'package:lastro/domain/period.dart';
 import 'package:lastro/domain/time/local_date.dart';
+import 'package:lastro/presentation/shared/app_routes.dart';
 import 'package:lastro/presentation/shared/period_query_codec.dart';
 
 void main() {

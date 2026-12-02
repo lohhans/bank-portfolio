@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lastro/app/router.dart';
 import 'package:lastro/domain/entities/sync_status.dart';
 import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
 import 'package:lastro/presentation/app/sync_status_view_model.dart';
@@ -13,6 +12,7 @@ import 'package:lastro/presentation/dashboard/view/totals_row.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_state.dart';
 import 'package:lastro/presentation/dashboard/view_model/dashboard_view_model.dart';
 import 'package:lastro/presentation/shared/app_keys.dart';
+import 'package:lastro/presentation/shared/app_routes.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/period_query_codec.dart';
 import 'package:lastro/presentation/shared/view_status.dart';

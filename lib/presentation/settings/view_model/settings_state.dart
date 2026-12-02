@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:lastro/data/remote/fake_backend/chaos.dart';
+import 'package:lastro/core/simulation/chaos.dart';
 import 'package:lastro/domain/repositories/preferences_repository.dart';
 
 class SettingsState extends Equatable {

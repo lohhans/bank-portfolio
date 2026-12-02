@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lastro/core/simulation/chaos.dart';
 import 'package:lastro/data/network/chaos_adapter.dart';
-import 'package:lastro/data/remote/fake_backend/chaos.dart';
 
 import '../../helpers/scripted_adapter.dart';
 

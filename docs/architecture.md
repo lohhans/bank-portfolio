@@ -29,11 +29,13 @@ flowchart LR
 
 | Camada | Pasta | Pode importar |
 |---|---|---|
-| Núcleo | `lib/core` | só Dart (`equatable`) |
+| Núcleo | `lib/core` | só Dart (`equatable`); inclui a config da simulação de rede do dev (`core/simulation`) |
 | Domínio | `lib/domain` | núcleo, `decimal`, `equatable`, `meta`, `rxdart` |
 | Dados | `lib/data` | domínio, núcleo, dio, drift, storage |
-| Apresentação | `lib/presentation` | domínio, núcleo, Flutter, flutter_bloc, go_router |
+| Apresentação | `lib/presentation` | domínio, núcleo, Flutter, flutter_bloc, go_router; exceções: `app/theme` (tema e cores da marca) e `app/l10n` (traduções geradas) |
 | Composição | `lib/app` | todas |
+
+O teste `test/architecture/layer_boundaries_test.dart` lê os imports de cada arquivo de `lib/` e falha se uma camada importar algo fora dessa tabela. As duas exceções da apresentação ficam listadas no teste, com o motivo. Os nomes das rotas (`AppRoutes`) ficam em `presentation/shared`, para a apresentação não depender do router, que fica em `app/` e importa as páginas.
 
 A injeção de dependência é por construtor. `AppDependencies.create` monta os repositórios e os casos de uso, e o `LastroApp` os expõe com `RepositoryProvider`. Cada rota cria o seu ViewModel a partir deles. Não há service locator.
 

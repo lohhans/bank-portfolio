@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
-import 'package:lastro/app/router.dart';
 import 'package:lastro/domain/entities/coin_position.dart';
 import 'package:lastro/presentation/portfolio/view/change_label.dart';
 import 'package:lastro/presentation/portfolio/view/sparkline.dart';
 import 'package:lastro/presentation/shared/app_keys.dart';
+import 'package:lastro/presentation/shared/app_routes.dart';
 import 'package:lastro/presentation/shared/coin_symbols.dart';
 import 'package:lastro/presentation/shared/context_ext.dart';
 import 'package:lastro/presentation/shared/widgets/amount_text.dart';
