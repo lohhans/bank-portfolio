@@ -51,6 +51,7 @@ class _LastroAppState extends State<LastroApp> {
     _settings = SettingsViewModel(
       preferences: deps.preferencesRepository,
       chaos: deps.chaosController,
+      coinGeckoChaos: deps.coinGeckoChaosController,
     );
     unawaited(_settings.load());
     _lifecycle = AppLifecycleListener(onResume: _sync.onAppResumed);

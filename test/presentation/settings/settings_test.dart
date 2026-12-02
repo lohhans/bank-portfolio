@@ -66,7 +66,8 @@ void main() {
         const SettingsPage(),
         blocs: [BlocProvider<SettingsViewModel>.value(value: noChaos)],
       );
-      expect(find.text('Simulação de rede (somente dev)'), findsNothing);
+      expect(find.text('Backend bancário (somente dev)'), findsNothing);
+      expect(find.text('CoinGecko (somente dev)'), findsNothing);
       expect(find.text('Escuro'), findsOneWidget);
 
       final chaos = ChaosController(const ChaosConfig());
@@ -89,6 +90,62 @@ void main() {
       await withChaos.close();
     },
   );
+
+  test('CoinGecko chaos updates only its own controller', () async {
+    final bank = ChaosController(const ChaosConfig());
+    final coinGecko = ChaosController(const ChaosConfig());
+    final vm = SettingsViewModel(
+      preferences: FakePreferencesRepository(),
+      chaos: bank,
+      coinGeckoChaos: coinGecko,
+    );
+    expect(vm.state.coinGeckoChaos, const ChaosConfig());
+    vm.updateCoinGeckoChaos(const ChaosConfig(force429: true));
+    expect(coinGecko.config.force429, isTrue);
+    expect(bank.config.force429, isFalse);
+    expect(vm.state.coinGeckoChaos!.force429, isTrue);
+    expect(vm.state.chaos!.force429, isFalse);
+    await vm.load();
+    expect(vm.state.coinGeckoChaos!.force429, isTrue);
+    await vm.close();
+  });
+
+  testWidgets('CoinGecko section toggles only the CoinGecko controller', (
+    tester,
+  ) async {
+    final bank = ChaosController(const ChaosConfig());
+    final coinGecko = ChaosController(const ChaosConfig());
+    final vm = SettingsViewModel(
+      preferences: FakePreferencesRepository(),
+      chaos: bank,
+      coinGeckoChaos: coinGecko,
+    );
+    await tester.pumpApp(
+      const SettingsPage(),
+      blocs: [BlocProvider<SettingsViewModel>.value(value: vm)],
+    );
+    expect(find.text('Backend bancário (somente dev)'), findsOneWidget);
+    // A seção da CoinGecko é a última da lista: o 429 visível depois de rolar
+    // até o fim é o dela.
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('CoinGecko (somente dev)'), findsOneWidget);
+    await tester.tap(
+      find
+          .widgetWithText(SwitchListTile, 'Forçar limite de requisições (429)')
+          .last,
+    );
+    await tester.pump();
+    expect(coinGecko.config.force429, isTrue);
+    expect(bank.config.force429, isFalse);
+    // A seção da CoinGecko não tem a opção de respostas malformadas: ela é
+    // a última da lista, e o último item é a opção de sem conexão.
+    final tiles = tester.widgetList<SwitchListTile>(
+      find.byType(SwitchListTile),
+    );
+    expect((tiles.last.title! as Text).data, 'Sem conexão');
+    await vm.close();
+  });
 
   testWidgets('LastroApp applies the stored dark theme', (tester) async {
     final deps = TestDependencies();

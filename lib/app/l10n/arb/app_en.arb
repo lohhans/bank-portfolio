@@ -92,7 +92,7 @@
   "languageSystem": "System",
   "languagePt": "Português",
   "languageEn": "English",
-  "chaosSection": "Network simulation (dev only)",
+  "chaosSection": "Bank backend (dev only)",
   "chaosSlow": "High latency (1.5 to 3 s)",
   "chaosErrors": "503 failures (30%)",
   "chaos429": "Force rate limit (429)",
@@ -110,5 +110,6 @@
   "balanceCryptoNote": "Crypto wallet: {amount} at the current price. It isn't added to the BRL balance; crypto buys and sells count as outflows and inflows.",
   "balanceFiltersTitle": "Period and filters",
   "balanceFiltersNote": "The balance uses the whole synced history. The period picked on the dashboard and the statement filters only change the totals, the chart and the list, never the balance.",
-  "balanceSourceNote": "Calculated on the device from the saved statement, which is refreshed on every sync."
+  "balanceSourceNote": "Calculated on the device from the saved statement, which is refreshed on every sync.",
+  "chaosCoinGeckoSection": "CoinGecko (dev only)"
 }

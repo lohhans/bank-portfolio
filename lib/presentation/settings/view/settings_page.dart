@@ -78,38 +78,7 @@ class SettingsPage extends StatelessWidget {
               ),
               if (chaos != null) ...[
                 section(l10n.chaosSection),
-                SwitchListTile(
-                  title: Text(l10n.chaosSlow),
-                  value: chaos.minLatency >= _slow.minLatency,
-                  onChanged: (on) => vm.updateChaos(
-                    chaos.copyWith(
-                      minLatency: on
-                          ? _slow.minLatency
-                          : const ChaosConfig().minLatency,
-                      maxLatency: on
-                          ? _slow.maxLatency
-                          : const ChaosConfig().maxLatency,
-                    ),
-                  ),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.chaosErrors),
-                  value: chaos.errorRate > 0,
-                  onChanged: (on) =>
-                      vm.updateChaos(chaos.copyWith(errorRate: on ? 0.3 : 0)),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.chaos429),
-                  value: chaos.force429,
-                  onChanged: (on) =>
-                      vm.updateChaos(chaos.copyWith(force429: on)),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.chaosOffline),
-                  value: chaos.offline,
-                  onChanged: (on) =>
-                      vm.updateChaos(chaos.copyWith(offline: on)),
-                ),
+                ..._networkSwitches(context, chaos, vm.updateChaos),
                 SwitchListTile(
                   title: Text(l10n.chaosMalformed),
                   value: chaos.malformedEvery > 0,
@@ -118,10 +87,54 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ],
+              if (state.coinGeckoChaos case final coinGecko?) ...[
+                section(l10n.chaosCoinGeckoSection),
+                ..._networkSwitches(
+                  context,
+                  coinGecko,
+                  vm.updateCoinGeckoChaos,
+                ),
+              ],
             ],
           );
         },
       ),
     );
+  }
+
+  /// Latência, falhas 503, 429 e sem conexão: comuns às duas simulações.
+  static List<Widget> _networkSwitches(
+    BuildContext context,
+    ChaosConfig chaos,
+    void Function(ChaosConfig) update,
+  ) {
+    final l10n = context.l10n;
+    return [
+      SwitchListTile(
+        title: Text(l10n.chaosSlow),
+        value: chaos.minLatency >= _slow.minLatency,
+        onChanged: (on) => update(
+          chaos.copyWith(
+            minLatency: on ? _slow.minLatency : const ChaosConfig().minLatency,
+            maxLatency: on ? _slow.maxLatency : const ChaosConfig().maxLatency,
+          ),
+        ),
+      ),
+      SwitchListTile(
+        title: Text(l10n.chaosErrors),
+        value: chaos.errorRate > 0,
+        onChanged: (on) => update(chaos.copyWith(errorRate: on ? 0.3 : 0)),
+      ),
+      SwitchListTile(
+        title: Text(l10n.chaos429),
+        value: chaos.force429,
+        onChanged: (on) => update(chaos.copyWith(force429: on)),
+      ),
+      SwitchListTile(
+        title: Text(l10n.chaosOffline),
+        value: chaos.offline,
+        onChanged: (on) => update(chaos.copyWith(offline: on)),
+      ),
+    ];
   }
 }

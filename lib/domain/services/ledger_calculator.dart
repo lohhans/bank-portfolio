@@ -1,8 +1,10 @@
 import 'package:decimal/decimal.dart';
 import 'package:lastro/domain/entities/account.dart';
 import 'package:lastro/domain/entities/balance_breakdown.dart';
+import 'package:lastro/domain/entities/coin_position.dart';
 import 'package:lastro/domain/entities/crypto_portfolio.dart';
 import 'package:lastro/domain/entities/dashboard_summary.dart';
+import 'package:lastro/domain/entities/investment_portfolio.dart';
 import 'package:lastro/domain/entities/quote.dart';
 import 'package:lastro/domain/entities/transaction.dart';
 import 'package:lastro/domain/money.dart';
@@ -128,26 +130,12 @@ abstract final class LedgerCalculator {
     ];
   }
 
-  /// Quantidade líquida por moeda, só com operações concluídas.
-  static List<CryptoHolding> holdings(Iterable<Transaction> transactions) {
-    final byCoin = <String, Decimal>{};
-    for (final t in transactions) {
-      final trade = t.crypto;
-      if (trade == null || !t.countsTowardBalance) continue;
-      final delta = switch (t.method) {
-        TransactionMethod.cryptoBuy => trade.quantity,
-        TransactionMethod.cryptoSell => -trade.quantity,
-        _ => Decimal.zero,
-      };
-      byCoin[trade.coinId] = (byCoin[trade.coinId] ?? Decimal.zero) + delta;
-    }
-    final ids = byCoin.keys.toList()..sort();
-    return [
-      for (final id in ids)
-        if (byCoin[id]! > Decimal.zero)
-          CryptoHolding(coinId: id, quantity: byCoin[id]!),
-    ];
-  }
+  /// Quantidade de cada moeda com posição aberta. Vem de [coinPositions]
+  /// para que o card da home e a carteira nunca divirjam.
+  static List<CryptoHolding> holdings(Iterable<Transaction> transactions) => [
+    for (final p in coinPositions(transactions))
+      if (p.isOpen) CryptoHolding(coinId: p.coinId, quantity: p.quantity),
+  ];
 
   /// Avalia as posições com as cotações disponíveis.
   static CryptoPortfolio portfolio(
@@ -173,4 +161,86 @@ abstract final class LedgerCalculator {
     }
     return CryptoPortfolio(positions: positions, total: total);
   }
+
+  /// Posição de cada moeda pelo custo médio, com operações concluídas em
+  /// ordem de tempo (empate pelo id). Uma venda maior que a posição é
+  /// ignorada e contada em [CoinPosition.skippedSells].
+  static List<CoinPosition> coinPositions(Iterable<Transaction> transactions) {
+    final trades =
+        [
+          for (final t in transactions)
+            if (t.crypto != null && t.countsTowardBalance) t,
+        ]..sort((a, b) {
+          final byTime = a.occurredAt.compareTo(b.occurredAt);
+          return byTime != 0 ? byTime : a.id.compareTo(b.id);
+        });
+    final states = <String, _PositionState>{};
+    for (final t in trades) {
+      final trade = t.crypto!;
+      final s = states.putIfAbsent(trade.coinId, _PositionState.new);
+      switch (t.method) {
+        case TransactionMethod.cryptoBuy:
+          s
+            ..cost += t.amount
+            ..quantity += trade.quantity;
+        case TransactionMethod.cryptoSell:
+          if (trade.quantity > s.quantity) {
+            s.skipped++;
+            continue;
+          }
+          final released = Money.fromDecimalBrl(
+            (s.cost.asDecimalBrl * trade.quantity / s.quantity).toDecimal(
+              scaleOnInfinitePrecision: 12,
+            ),
+          );
+          s
+            ..realized += t.amount - released
+            ..cost -= released
+            ..quantity -= trade.quantity;
+          if (s.quantity == Decimal.zero) s.cost = Money.zero;
+        case TransactionMethod.pix ||
+            TransactionMethod.ted ||
+            TransactionMethod.boleto ||
+            TransactionMethod.card ||
+            TransactionMethod.salary ||
+            TransactionMethod.refund:
+          continue;
+      }
+    }
+    final ids = states.keys.toList()..sort();
+    return [
+      for (final id in ids)
+        CoinPosition(
+          coinId: id,
+          quantity: states[id]!.quantity,
+          cost: states[id]!.cost,
+          realized: states[id]!.realized,
+          skippedSells: states[id]!.skipped,
+        ),
+    ];
+  }
+
+  /// Avalia as posições com as cotações em cache e separa abertas (por
+  /// valor, maior primeiro) de encerradas.
+  static InvestmentPortfolio investmentPortfolio(
+    List<CoinPosition> positions,
+    Map<String, Quote> quotes,
+  ) {
+    final valued = [for (final p in positions) p.withQuote(quotes[p.coinId])];
+    final open = valued.where((p) => p.isOpen).toList()
+      ..sort((a, b) {
+        final byValue = (b.value?.cents ?? -1).compareTo(a.value?.cents ?? -1);
+        return byValue != 0 ? byValue : a.coinId.compareTo(b.coinId);
+      });
+    final closed = valued.where((p) => !p.isOpen).toList()
+      ..sort((a, b) => a.coinId.compareTo(b.coinId));
+    return InvestmentPortfolio(open: open, closed: closed);
+  }
+}
+
+class _PositionState {
+  Decimal quantity = Decimal.zero;
+  Money cost = Money.zero;
+  Money realized = Money.zero;
+  int skipped = 0;
 }

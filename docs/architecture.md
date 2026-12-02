@@ -44,7 +44,7 @@ O banco local é a única fonte lida pelas telas. A rede só alimenta o banco.
 ```mermaid
 flowchart LR
     BE[Backend simulado] -- sincronização incremental --> DB[(SQLite cifrado)]
-    CG[CoinGecko] -- cotações com cache de 60 s --> DB
+    CG[CoinGecko] -- cotações (60 s) e histórico por período --> DB
     DB -- streams --> D[Dashboard]
     DB -- consultas paginadas --> X[Extrato]
     DB -- stream por id --> T[Detalhe]
@@ -106,7 +106,7 @@ Os dois clientes HTTP usam a mesma fábrica (`createDio`):
 - retentativa em GET para 429, 503, timeout e erro de conexão: até 3 tentativas, backoff exponencial a partir de 500 ms com jitter total, respeitando `Retry-After` limitado a 30 s;
 - log sanitizado só no dev (método, caminho, status e duração);
 - no prod com DSN, breadcrumbs e tracing do Sentry;
-- na CoinGecko, header da chave Demo e, com `PINNING_ENABLED`, pinning de CA.
+- na CoinGecko, header da chave Demo, com `PINNING_ENABLED` pinning de CA e, no dev, a simulação de rede própria (`ChaosHttpAdapter`).
 
 O backend simulado respeita a conectividade real do aparelho (`NetworkStatus`, via `connectivity_plus`): sem rede ele fica inalcançável, como um servidor de verdade. O `SyncStatusViewModel` observa as mudanças de conexão: ao perder a rede, a tentativa de sincronização falha como `OfflineFailure` e o aviso "sem conexão" aparece; ao voltar, sincroniza e o aviso some.
 
@@ -116,4 +116,4 @@ O backend simulado respeita a conectividade real do aparelho (`NetworkStatus`, v
 
 - **App:** Flutter DevTools (Performance e CPU profiler para jank, Memory para vazamentos, Network para as chamadas). As listas usam slivers com builders, e o `buildWhen`/`select` dos Cubits limita rebuilds.
 - **API:** o log do flavor dev mostra cada requisição com duração. O painel de caos permite reproduzir latência, 429 e falhas. No prod, o tracing do Sentry (`sentry_dio`) mede a duração das requisições.
-- **Consumo da CoinGecko:** uma chamada por atualização de cotações (todas as moedas juntas), cache de 60 s, deduplicação de chamadas iguais e cancelamento das superadas. Sem polling.
+- **Consumo da CoinGecko:** uma chamada de mercado por atualização (todas as moedas juntas, cache de 60 s) e uma de histórico por moeda e período fora da validade (5 min a 6 h). Chamadas iguais são reaproveitadas e as superadas, canceladas. Sem polling. Detalhes no [ADR 0008](adr/0008-cotacoes-de-mercado-e-historico.md).

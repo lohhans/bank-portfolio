@@ -3,9 +3,9 @@
 A CoinGecko é uma API de criptomoedas: não tem conta, saldo nem extrato. O app combina duas fontes:
 
 1. **Backend bancário simulado** (`lib/data/remote/fake_backend/`): conta e extrato em BRL. Fica embutido no app como `HttpClientAdapter` do dio, então o APK funciona sozinho.
-2. **CoinGecko** (`/simple/price`): cotação atual das moedas que o usuário tem, usada para avaliar a carteira cripto e mostrar a cotação atual no detalhe de compras e vendas.
+2. **CoinGecko** (`/coins/markets` e `/coins/{id}/market_chart`): cotação e dados de mercado das moedas da carteira e histórico de preço por período.
 
-O motivo da escolha está em [ADR 0005](adr/0005-mapeamento-coingecko.md).
+O motivo da escolha está em [ADR 0005](adr/0005-mapeamento-coingecko.md) e, para os endpoints de mercado, em [ADR 0008](adr/0008-cotacoes-de-mercado-e-historico.md).
 
 ## Backend simulado
 
@@ -50,18 +50,31 @@ Qualquer campo ausente, de tipo errado ou fora do domínio descarta só aquele i
 
 ## CoinGecko
 
-`GET /api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=brl&include_24hr_change=true&include_last_updated_at=true`
+### `GET /api/v3/coins/markets?vs_currency=brl&ids=<ids>&sparkline=true&price_change_percentage=24h`
 
-```json
-{"bitcoin": {"brl": 354610.12, "brl_24h_change": -1.5, "last_updated_at": 1764523920}}
-```
+Uma chamada para todas as moedas com operação concluída (abertas e encerradas). Resposta: lista de objetos.
 
 | Campo JSON | Domínio (`Quote`) | Regra |
 |---|---|---|
-| chave do objeto | `coinId` | só os ids pedidos são lidos |
-| `brl` | `priceBrl` (`Decimal`) | número > 0 |
-| `brl_24h_change` | `change24hPercent` (`Decimal?`) | opcional |
+| `id` | `coinId` | texto não vazio; ids não pedidos são ignorados |
+| `current_price` | `priceBrl` (`Decimal`) | número > 0; sem ele o item é descartado |
+| `symbol`, `name` | `symbol`, `name` | opcionais; texto vazio vira `null` |
+| `price_change_percentage_24h` | `change24hPercent` | opcional |
+| `high_24h`, `low_24h` | `high24h`, `low24h` | opcionais, > 0 |
+| `market_cap`, `total_volume` | `marketCap`, `volume24h` | opcionais, ≥ 0 |
+| `sparkline_in_7d.price` | `sparkline7d` (`List<Decimal>`) | opcional; valores inválidos descartados |
 | — | `quotedAtUtc` | instante da busca (relógio do app), usado na validade de 60 s |
+
+Resposta que não é lista gera `ParsingException`.
+
+### `GET /api/v3/coins/{id}/market_chart?vs_currency=brl&days=<1|7|30|90|365>`
+
+| Campo JSON | Domínio (`PriceHistory`) | Regra |
+|---|---|---|
+| `prices[i][0]` | `PricePoint.atUtc` | inteiro em ms desde a época, UTC |
+| `prices[i][1]` | `PricePoint.priceBrl` (`Decimal`) | número > 0 |
+
+Pontos inválidos são descartados e os demais ordenados por tempo. Sem nenhum ponto válido, a resposta vira `ParsingFailure`. O id da moeda é validado (`^[a-z0-9-]{1,64}$`) antes da chamada. `market_caps` e `total_volumes` não são usados.
 
 ### Arredondamento
 
@@ -77,3 +90,22 @@ O valor de uma posição é `quantidade × preço`, calculado em `Decimal` e con
 | 496,454 | 49645 |
 
 Moedas sem cotação válida ficam de fora do total, e o card mostra "cotação indisponível" na posição e um aviso de total parcial.
+
+## Custo médio
+
+A posição de cada moeda é calculada no domínio (`LedgerCalculator.coinPositions`) só com compras e vendas concluídas, em ordem de `occurredAt` (empate pelo id):
+
+- **Compra:** custo += valor pago; quantidade += q.
+- **Venda:** custo baixado = custo × q ÷ quantidade, arredondado half-even para centavos; realizado += valor recebido − custo baixado; custo −= custo baixado; quantidade −= q. Quantidade zerada zera o custo.
+- **Venda maior que a posição:** ignorada e contada em `skippedSells` (aparece como nota no detalhe da moeda).
+
+Exemplo:
+
+| Operação | Quantidade | Custo | Preço médio | Realizado |
+|---|---|---|---|---|
+| Compra 0,01 BTC por R$ 3.000,00 | 0,01 | R$ 3.000,00 | R$ 300.000,00 | — |
+| Compra 0,01 BTC por R$ 4.000,00 | 0,02 | R$ 7.000,00 | R$ 350.000,00 | — |
+| Venda 0,01 BTC por R$ 4.500,00 | 0,01 | R$ 3.500,00 | R$ 350.000,00 | R$ 1.000,00 |
+
+Com cotação, valor atual = quantidade × preço (half-even para centavos) e resultado não realizado = valor atual − custo.
+

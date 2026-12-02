@@ -54,7 +54,30 @@ class Quotes extends Table {
   TextColumn get priceBrl => text()();
   TextColumn get change24h => text().nullable()();
   IntColumn get quotedAtMs => integer()();
+  TextColumn get symbol => text().nullable()();
+  TextColumn get name => text().nullable()();
+  TextColumn get high24h => text().nullable()();
+  TextColumn get low24h => text().nullable()();
+  TextColumn get marketCap => text().nullable()();
+  TextColumn get volume24h => text().nullable()();
+
+  /// Preços de 7 dias como decimais separados por vírgula.
+  TextColumn get sparkline => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {coinId};
+}
+
+/// Histórico de preço por moeda e período (dias), com o instante da busca.
+@DataClassName('PriceHistoryRow')
+class PriceHistories extends Table {
+  TextColumn get coinId => text()();
+  IntColumn get days => integer()();
+
+  /// JSON `[[ms, "decimal"], ...]`.
+  TextColumn get points => text()();
+  IntColumn get fetchedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {coinId, days};
 }

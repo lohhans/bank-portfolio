@@ -26,6 +26,10 @@ final class Money extends Equatable implements Comparable<Money> {
 
   final int cents;
 
+  /// Valor exato em reais.
+  Decimal get asDecimalBrl =>
+      (Decimal.fromInt(cents) / Decimal.fromInt(100)).toDecimal();
+
   Money operator +(Money other) => Money.cents(cents + other.cents);
 
   Money operator -(Money other) => Money.cents(cents - other.cents);
