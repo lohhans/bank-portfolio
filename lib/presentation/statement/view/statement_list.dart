@@ -124,7 +124,7 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
   final DayGroup group;
   final TextScaler textScaler;
 
-  double get _extent => 16 + textScaler.scale(20);
+  double get _extent => 24 + textScaler.scale(22);
 
   @override
   double get minExtent => _extent;
@@ -143,24 +143,32 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
       yesterdayLabel: context.l10n.yesterday,
     );
     final net = context.money.format(group.netCompleted, signed: true);
-    final style = theme.textTheme.labelLarge?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
+    // Faixa com fundo próprio e texto em negrito: separa bem os dias e
+    // continua legível quando fica fixa no topo ao rolar.
+    final style = theme.textTheme.titleSmall?.copyWith(
+      color: theme.colorScheme.onSurface,
+      fontWeight: FontWeight.w700,
     );
     return Semantics(
       header: true,
       child: ColoredBox(
-        color: theme.scaffoldBackgroundColor,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              Expanded(child: Text(label, style: style)),
-              Semantics(
-                label: context.l10n.dayNet(net),
-                excludeSemantics: true,
-                child: Text(net, style: style),
-              ),
-            ],
+        key: AppKeys.dayHeader,
+        color: theme.colorScheme.surfaceContainerHigh,
+        // Ocupa exatamente a altura declarada do cabeçalho fixo.
+        child: SizedBox(
+          height: _extent,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(child: Text(label, style: style)),
+                Semantics(
+                  label: context.l10n.dayNet(net),
+                  excludeSemantics: true,
+                  child: Text(net, style: style),
+                ),
+              ],
+            ),
           ),
         ),
       ),
