@@ -130,26 +130,12 @@ abstract final class LedgerCalculator {
     ];
   }
 
-  /// Quantidade líquida por moeda, só com operações concluídas.
-  static List<CryptoHolding> holdings(Iterable<Transaction> transactions) {
-    final byCoin = <String, Decimal>{};
-    for (final t in transactions) {
-      final trade = t.crypto;
-      if (trade == null || !t.countsTowardBalance) continue;
-      final delta = switch (t.method) {
-        TransactionMethod.cryptoBuy => trade.quantity,
-        TransactionMethod.cryptoSell => -trade.quantity,
-        _ => Decimal.zero,
-      };
-      byCoin[trade.coinId] = (byCoin[trade.coinId] ?? Decimal.zero) + delta;
-    }
-    final ids = byCoin.keys.toList()..sort();
-    return [
-      for (final id in ids)
-        if (byCoin[id]! > Decimal.zero)
-          CryptoHolding(coinId: id, quantity: byCoin[id]!),
-    ];
-  }
+  /// Quantidade de cada moeda com posição aberta. Vem de [coinPositions]
+  /// para que o card da home e a carteira nunca divirjam.
+  static List<CryptoHolding> holdings(Iterable<Transaction> transactions) => [
+    for (final p in coinPositions(transactions))
+      if (p.isOpen) CryptoHolding(coinId: p.coinId, quantity: p.quantity),
+  ];
 
   /// Avalia as posições com as cotações disponíveis.
   static CryptoPortfolio portfolio(

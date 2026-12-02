@@ -25,6 +25,10 @@ class PriceHistoryRepositoryImpl implements PriceHistoryRepository {
   Future<Result<void>>? _inFlight;
   CancelToken? _cancelToken;
 
+  /// Último pedido recebido. Um pedido superado por outro enquanto checava
+  /// o cache desiste, para que só o mais novo chegue à rede.
+  String? _latestKey;
+
   @override
   Stream<PriceHistory?> watch(String coinId, CryptoRange range) => _db
       .priceHistoryDao
@@ -38,7 +42,9 @@ class PriceHistoryRepositoryImpl implements PriceHistoryRepository {
     bool force = false,
   }) async {
     final key = '$coinId:${range.days}';
+    _latestKey = key;
     if (!force && await _isFresh(coinId, range)) return const Ok(null);
+    if (_latestKey != key) return const Ok(null);
 
     final running = _inFlight;
     if (running != null && _inFlightKey == key) return await running;

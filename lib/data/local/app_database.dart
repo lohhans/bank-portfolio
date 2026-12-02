@@ -20,10 +20,18 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, from, to) async {
+    onUpgrade: (m, from, to) => transaction(() async {
       // 2: cotação passa a vir de /coins/markets (dados de mercado) e o
-      // histórico de preço ganha tabela própria.
+      // histórico de preço ganha tabela própria. Numa transação e
+      // tolerante a colunas já existentes, para que uma migração
+      // interrompida possa ser retomada.
       if (from < 2) {
+        final existing = {
+          for (final row in await customSelect(
+            'PRAGMA table_info(quotes)',
+          ).get())
+            row.read<String>('name'),
+        };
         for (final column in [
           quotes.symbol,
           quotes.name,
@@ -33,10 +41,12 @@ class AppDatabase extends _$AppDatabase {
           quotes.volume24h,
           quotes.sparkline,
         ]) {
-          await m.addColumn(quotes, column);
+          if (!existing.contains(column.name)) {
+            await m.addColumn(quotes, column);
+          }
         }
         await m.createTable(priceHistories);
       }
-    },
+    }),
   );
 }

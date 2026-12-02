@@ -255,6 +255,35 @@ void main() {
       expect(year!.points.single.priceBrl, Decimal.parse('365'));
     });
 
+    test(
+      'quick back-and-forth keeps only the newest range in flight',
+      () async {
+        final adapter = _HeldAdapter();
+        final repo = repoWith(adapter);
+        final week = repo.refresh('bitcoin', CryptoRange.week);
+        await pumpEventQueue();
+        // Month and week again, before either freshness check finishes.
+        final month = repo.refresh('bitcoin', CryptoRange.month);
+        final weekAgain = repo.refresh('bitcoin', CryptoRange.week);
+        await pumpEventQueue();
+        expect(adapter.cancelled, isEmpty);
+        final last = adapter.requests.last.uri.queryParameters['days'];
+        expect(last, '7');
+        adapter.release(
+          adapter.requests.length - 1,
+          chart([
+            [1, 7],
+          ]),
+        );
+        expect((await weekAgain).isOk, isTrue);
+        expect((await month).isOk, isTrue);
+        await pumpEventQueue();
+        final h = await repo.watch('bitcoin', CryptoRange.week).first;
+        expect(h!.points.single.priceBrl, Decimal.parse('7'));
+        if (adapter.requests.length == 1) expect((await week).isOk, isTrue);
+      },
+    );
+
     test('failure keeps the cached history', () async {
       final adapter = ScriptedAdapter()
         ..enqueue(

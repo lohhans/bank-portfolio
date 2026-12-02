@@ -192,6 +192,31 @@ void main() {
     },
   );
 
+  test('upgrade resumes a migration interrupted after some columns', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute(
+              'CREATE TABLE quotes (coin_id TEXT NOT NULL PRIMARY KEY, '
+              'price_brl TEXT NOT NULL, change24h TEXT NULL, '
+              'quoted_at_ms INTEGER NOT NULL, symbol TEXT NULL, '
+              'name TEXT NULL)',
+            )
+            ..execute(
+              'INSERT INTO quotes (coin_id, price_brl, quoted_at_ms) '
+              "VALUES ('bitcoin', '1', 1)",
+            )
+            ..execute('PRAGMA user_version = 1');
+        },
+      ),
+    );
+    addTearDown(db.close);
+    final rows = await db.quotesDao.byIds(['bitcoin']);
+    expect(rows.single.marketCap, isNull);
+    expect(await db.priceHistoryDao.get('bitcoin', 7), isNull);
+  });
+
   test('price history upsert and watch by coin and days', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);

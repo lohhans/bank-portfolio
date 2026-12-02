@@ -270,4 +270,20 @@ void main() {
       expect(portfolio, InvestmentPortfolio.empty);
     });
   });
+
+  test('home holdings agree with positions when a sell is inconsistent', () {
+    final txs = [
+      buy('bitcoin', '1', 100000),
+      sell('bitcoin', '2', 300000),
+      buy('bitcoin', '1.5', 150000),
+    ];
+    expect(
+      LedgerCalculator.holdings(txs).single.quantity,
+      LedgerCalculator.coinPositions(txs).single.quantity,
+    );
+    expect(
+      LedgerCalculator.holdings(txs).single.quantity,
+      Decimal.parse('2.5'),
+    );
+  });
 }
