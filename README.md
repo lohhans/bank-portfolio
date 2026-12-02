@@ -193,6 +193,7 @@ Diagramas e fluxo de dados: [docs/architecture.md](docs/architecture.md). Como a
 | [0005](docs/adr/0005-mapeamento-coingecko.md) | Mapeamento da CoinGecko para o domínio |
 | [0006](docs/adr/0006-seguranca.md) | Segurança |
 | [0007](docs/adr/0007-estrategia-de-testes.md) | Estratégia de testes |
+| [0008](docs/adr/0008-cotacoes-de-mercado-e-historico.md) | Cotações de mercado e histórico de preço |
 
 ## Limitações conhecidas
 
