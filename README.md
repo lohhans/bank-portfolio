@@ -1,11 +1,12 @@
 # Lastro
 
-Aplicativo Flutter de extrato e gestão financeira: saldo, entradas e saídas por período, extrato com filtros e busca, detalhes de cada transação e uma carteira cripto avaliada com cotações reais da [CoinGecko](https://www.coingecko.com/en/api).
+Aplicativo Flutter de extrato e gestão financeira: saldo, entradas e saídas por período, extrato com filtros e busca, detalhes de cada transação e uma carteira cripto avaliada com cotações reais da [CoinGecko](https://www.coingecko.com/en/api), com gráfico de preço por período e resultado pelo custo médio.
 
-O extrato vem de um backend bancário simulado embutido no app. Toda a pilha de rede é a mesma de um servidor real: cliente HTTP, retentativa, parsing e sincronização. As cotações vêm da API pública da CoinGecko. A justificativa está em [docs/adr/0005-mapeamento-coingecko.md](docs/adr/0005-mapeamento-coingecko.md).
+O extrato vem de um backend bancário simulado embutido no app. Toda a pilha de rede é a mesma de um servidor real: cliente HTTP, retentativa, parsing e sincronização. As cotações, os dados de mercado e o histórico de preço vêm da API pública da CoinGecko. As justificativas estão em [docs/adr/0005-mapeamento-coingecko.md](docs/adr/0005-mapeamento-coingecko.md) e [docs/adr/0008-cotacoes-de-mercado-e-historico.md](docs/adr/0008-cotacoes-de-mercado-e-historico.md).
 
 ## Sumário
 
+- [Telas](#telas)
 - [Pré-requisitos](#pré-requisitos)
 - [Configuração](#configuração)
 - [Execução](#execução)
@@ -15,6 +16,17 @@ O extrato vem de um backend bancário simulado embutido no app. Toda a pilha de 
 - [Arquitetura](#arquitetura)
 - [Decisões técnicas](#decisões-técnicas)
 - [Limitações conhecidas](#limitações-conhecidas)
+
+## Telas
+
+| Tela | Rota | O que mostra |
+|---|---|---|
+| Dashboard | `/` | Saldo (com a explicação de como é calculado), entradas e saídas do período, gráfico, resumo da carteira cripto e transações recentes |
+| Extrato | `/extrato` | Transações agrupadas por dia, com filtros combinados, busca e paginação |
+| Detalhe da transação | `/extrato/transacao/:id` | Todos os dados da transação, com cópia do identificador |
+| Carteira | `/cripto` | Valor atual, custo, resultado, distribuição por moeda, moedas com minigráfico de 7 dias e moedas encerradas |
+| Detalhe da moeda | `/cripto/:coinId` | Preço, gráfico por período (24h a 1 ano), dados de mercado, minha posição pelo custo médio e as operações da moeda |
+| Ajustes | `/ajustes` | Tema, idioma e, no dev, a simulação de rede |
 
 ## Pré-requisitos
 
@@ -69,7 +81,13 @@ flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=.env.dev
 flutter run --flavor prod -t lib/main_prod.dart --dart-define-from-file=.env.prod
 ```
 
-No flavor dev, a tela de Ajustes tem chaves para simular latência alta, falhas 503, limite de requisições (429), falta de conexão e respostas malformadas.
+No flavor dev, a tela de Ajustes tem duas seções de simulação de rede: uma para o backend bancário (latência alta, falhas 503, limite de requisições, falta de conexão e respostas malformadas) e outra para a CoinGecko (latência alta, falhas 503, limite de requisições e falta de conexão).
+
+### Roteiro de demonstração da Carteira
+
+1. **Sem conexão:** abra a Carteira e ligue o modo avião. Os valores continuam na tela, vindos do cache, e o aviso de dados desatualizados aparece. Ao desligar, o app sincroniza e o aviso some.
+2. **Limite de requisições:** em Ajustes, ligue "Forçar limite de requisições (429)" na seção da CoinGecko e puxe para atualizar a Carteira. O aviso mostra a contagem regressiva e tenta de novo sozinho, mantendo as cotações do cache. O extrato continua sincronizando, porque a simulação da CoinGecko é separada.
+3. **Troca rápida de período:** no detalhe de uma moeda, toque em vários períodos seguidos. A busca anterior é cancelada e só o último período aparece. O gráfico anterior fica esmaecido até o novo chegar.
 
 ## Testes
 

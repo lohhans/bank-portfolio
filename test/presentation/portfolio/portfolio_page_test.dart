@@ -16,6 +16,7 @@ import 'package:lastro/domain/money.dart';
 import 'package:lastro/domain/time/time_zone_converter.dart';
 import 'package:lastro/presentation/app/balance_visibility_view_model.dart';
 import 'package:lastro/presentation/app/sync_status_view_model.dart';
+import 'package:lastro/presentation/portfolio/view/allocation_bar.dart';
 import 'package:lastro/presentation/portfolio/view/portfolio_page.dart';
 import 'package:lastro/presentation/portfolio/view_model/portfolio_state.dart';
 import 'package:lastro/presentation/portfolio/view_model/portfolio_view_model.dart';
@@ -136,6 +137,18 @@ void main() {
     await pumpPage(tester, ready());
     expect(find.text('BTC 66,03%'), findsOneWidget);
     expect(find.text('ETH 33,97%'), findsOneWidget);
+  });
+
+  testWidgets('allocation bar segments are drawn with height', (tester) async {
+    await pumpPage(tester, ready());
+    final segments = find.descendant(
+      of: find.byType(AllocationBar),
+      matching: find.byType(ColoredBox),
+    );
+    expect(segments, findsNWidgets(2));
+    for (final e in segments.evaluate()) {
+      expect(tester.getSize(find.byWidget(e.widget)).height, 12);
+    }
   });
 
   testWidgets('rows show quantity, value and 24h change', (tester) async {

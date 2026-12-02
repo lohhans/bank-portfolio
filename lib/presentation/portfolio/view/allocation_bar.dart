@@ -35,6 +35,7 @@ class AllocationBar extends StatelessWidget {
               child: SizedBox(
                 height: 12,
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var i = 0; i < entries.length; i++)
                       Expanded(
