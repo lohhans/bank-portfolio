@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:lastro/data/network/parsing_exception.dart';
+import 'package:lastro/data/remote/coingecko/price_history_dto.dart';
 import 'package:lastro/data/remote/coingecko/quote_dto.dart';
+import 'package:lastro/domain/entities/price_history.dart';
 
 /// Cliente da CoinGecko.
 class CoinGeckoClient {
@@ -35,5 +37,24 @@ class CoinGeckoClient {
             when requested.contains(dto.coinId))
           dto,
     ];
+  }
+
+  static final _coinId = RegExp(r'^[a-z0-9-]{1,64}$');
+
+  /// Histórico de preço em BRL dos últimos [days] dias.
+  Future<List<PricePoint>> fetchMarketChart(
+    String coinId,
+    int days, {
+    CancelToken? cancelToken,
+  }) async {
+    if (!_coinId.hasMatch(coinId)) {
+      throw const ParsingException('histórico: id de moeda inválido');
+    }
+    final response = await _dio.get<Object?>(
+      '/coins/$coinId/market_chart',
+      queryParameters: {'vs_currency': 'brl', 'days': '$days'},
+      cancelToken: cancelToken,
+    );
+    return PriceHistoryDto.parse(response.data);
   }
 }
